@@ -12,7 +12,7 @@ public class ControladorAerolinea{
     private List<Venta> ventas = new ArrayList<>();
     private List<Destino> destinos = new ArrayList<>();
     private List<Avion> aviones = new ArrayList<>();
-    private List<Pasaje> pasajes = new ArrayList<>(); 
+    private List<Pasaje> pasajes = new ArrayList<>();
     private boolean estadoEmergencia = false;
 
     public List<Vuelo> getVuelos(){
@@ -25,14 +25,14 @@ public class ControladorAerolinea{
         return destinos;}
     public List<Avion> getAviones(){
         return aviones;}
-    public List<Pasaje> getPasajes(){                   
+    public List<Pasaje> getPasajes(){
         return pasajes;}
     public boolean isEstadoEmergencia(){
         return estadoEmergencia;}
     public void setEstadoEmergencia(boolean e){
         this.estadoEmergencia = e;}
 
-    // Carga destinos, aviones y vuelos diarios de la aerolinea
+    // Carga destinos aviones y vuelos diarios de la aerolinea
     public void poblarDatos(){
         Avion c310 = Avion.cessna310();
         Avion c208 = Avion.cessna208Caravan();
@@ -65,12 +65,10 @@ public class ControladorAerolinea{
             }
         }
 
-        clientes.add(new Cliente("Lionel Messi", "11.677.111-1", "+569111676711", 10));
-        clientes.add(new Cliente("Goku", "10.111.222-3", "+56911112222", 3));
-        clientes.add(new Cliente("Vegeta", "20.333.444-5", "+56933334444", 9));
-        clientes.add(new Cliente("Alexis Sánchez", "15.432.876-3", "+56933445566", 1));
-        clientes.add(new Cliente("Arturo Vidal", "13.987.654-K", "+56944556677", 15));
+        clientes.add(new Cliente("Lionel Messi", "11.677.111-1", "+569111676711"));
         clientes.add(new Cliente("Cristiano Ronaldo", "22.766.252-2", "+56922672677", 12));
+        clientes.add(new Cliente("Goku", "10.111.222-3", "+56911112222"));
+        clientes.add(new Cliente("Vegeta", "20.333.444-5", "+56933334444", 11));
     }
 
     // Vuelos que coinciden con destino y fecha null = no filtrar por ese campo
@@ -86,7 +84,7 @@ public class ControladorAerolinea{
         return resultado;
     }
 
-    // Reserva un asiento y devuelve null si el asiento no existe o ya esta ocupado.
+    // Reserva un asiento. Devuelve null si el asiento no existe o ya esta ocupado.
     public Pasaje reservarPasaje(Cliente cliente, Vuelo vuelo, int numeroAsiento){
         Asiento asiento = vuelo.buscarAsiento(numeroAsiento);
         if (asiento == null || asiento.estaOcupado()){
