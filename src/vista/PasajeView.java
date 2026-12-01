@@ -10,16 +10,6 @@ import javafx.scene.text.FontWeight;
 import clases.*;
 import controlador.ControladorAerolinea;
 
-/**
- * Pantalla "Pasajes - Reserva de pasajes" (según mockup).
- *
- * Integrantes del equipo: (completar nombres aquí)
- *
- * Eventos:
- *  1. Cambiar cliente / vuelo / asiento -> invalida el cálculo anterior.
- *  2. "Calcular precio"   -> valida y muestra Precio final y Descuento.
- *  3. "Registrar reserva" -> confirma, llama al controlador y limpia el formulario.
- */
 public class PasajeView extends VBox {
 
     private final ControladorAerolinea controlador;
@@ -38,8 +28,6 @@ public class PasajeView extends VBox {
         conectarEventos();
         limpiarFormulario();
     }
-
-    // ------------------------------------------------------------------ UI
 
     private void construirUI() {
         setSpacing(10);
@@ -100,8 +88,6 @@ public class PasajeView extends VBox {
         getChildren().addAll(titulo, datos, new Separator(), tituloPrecio, precio, botones);
     }
 
-    // ------------------------------------------------------------- Eventos
-
     private void conectarEventos() {
         cbCliente.valueProperty().addListener((o, a, b) -> invalidarCalculo());
         cbVuelo.valueProperty().addListener((o, a, b) -> invalidarCalculo());
@@ -117,7 +103,6 @@ public class PasajeView extends VBox {
         btnRegistrar.setDisable(true);
     }
 
-    /** Valida el formulario. Devuelve el Asiento elegido o null (ya avisó al usuario). */
     private Asiento validarDatos() {
         Cliente cliente = cbCliente.getValue();
         Vuelo vuelo = cbVuelo.getValue();
@@ -191,7 +176,6 @@ public class PasajeView extends VBox {
         cbVuelo.setItems(FXCollections.observableArrayList(controlador.getVuelos())); // refresca cupos
     }
 
-    // ------------------------------------------------------------- Helpers
 
     private void limpiarFormulario() {
         cbCliente.getSelectionModel().clearSelection();
