@@ -2,6 +2,8 @@ package controlador;
 
 import clases.*;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,6 +15,7 @@ public class ControladorAerolinea{
     private List<Destino> destinos = new ArrayList<>();
     private List<Avion> aviones = new ArrayList<>();
     private List<Pasaje> pasajes = new ArrayList<>();
+    private List<Encomienda> encomiendas = new ArrayList<>();
     private boolean estadoEmergencia = false;
 
     public List<Vuelo> getVuelos(){
@@ -27,12 +30,14 @@ public class ControladorAerolinea{
         return aviones;}
     public List<Pasaje> getPasajes(){
         return pasajes;}
+    public List<Encomienda> getEncomiendas(){
+        return encomiendas;}
     public boolean isEstadoEmergencia(){
         return estadoEmergencia;}
     public void setEstadoEmergencia(boolean e){
         this.estadoEmergencia = e;}
 
-    // Carga destinos aviones y vuelos diarios de la aerolinea
+    // carga destinos aviones y vuelos diarios de la aerolinea
     public void poblarDatos(){
         Avion c310 = Avion.cessna310();
         Avion c208 = Avion.cessna208Caravan();
@@ -55,9 +60,9 @@ public class ControladorAerolinea{
         destinos.add(new Destino("Chaitén", 50000, 15000));
         destinos.add(new Destino("Santa Bárbara", 50000, 15000));
 
-        // Vuelos diarios desde Aerodromo La Paloma (3 dias)
-        String[] fechas = {"2026-11-26", "2026-11-27", "2026-11-28"};
-        for (String fecha : fechas){
+        // Vuelos diarios desde Aerodromo La Paloma (7 dias a partir de hoy)
+        for (int dia = 0; dia < 7; dia++){
+            String fecha = LocalDate.now().plusDays(dia).toString();
             for (Destino d : destinos){
                 Avion a = d.getPrecioPasaje() <= 20000 ? c310
                         : d.getPrecioPasaje() <= 30000 ? c208 : let;
@@ -71,7 +76,7 @@ public class ControladorAerolinea{
         clientes.add(new Cliente("Vegeta", "20.333.444-5", "+56933334444", 11));
     }
 
-    // Vuelos que coinciden con destino y fecha null = no filtrar por ese campo
+    // vuelos que coinciden con destino y fecha null 
     public List<Vuelo> buscarVuelos(Destino destino, String fecha){
         List<Vuelo> resultado = new ArrayList<>();
         for (Vuelo v : vuelos){
@@ -84,7 +89,7 @@ public class ControladorAerolinea{
         return resultado;
     }
 
-    // Reserva un asiento. Devuelve null si el asiento no existe o ya esta ocupado.
+    // reserva un asiento devuelve null si el asiento no existe o ya esta ocupado.
     public Pasaje reservarPasaje(Cliente cliente, Vuelo vuelo, int numeroAsiento){
         Asiento asiento = vuelo.buscarAsiento(numeroAsiento);
         if (asiento == null || asiento.estaOcupado()){
@@ -107,5 +112,146 @@ public class ControladorAerolinea{
         Venta venta = new Venta(servicio, medioPago, monto, LocalDate.now().toString());
         ventas.add(venta);
         return venta;
+    }
+
+    // busca un cliente por su rut, si no esta devuelve null
+    public Cliente buscarCliente(String rut){
+        for (Cliente c : clientes){
+            if (c.getRut().equals(rut)){
+                return c;
+            }
+        }
+        return null;
+    }
+
+    public Cliente registrarCliente(String nombre, String rut, String telefono){
+        Cliente cliente = new Cliente(nombre, rut, telefono);
+        clientes.add(cliente);
+        return cliente;
+    }
+
+    // si el cliente ya tiene pasajes o encomiendas no se elimina y devuelve false
+    public boolean eliminarCliente(Cliente cliente){
+        for (Pasaje p : pasajes){
+            if (p.getCliente() == cliente){
+                return false;
+            }
+        }
+        for (Encomienda e : encomiendas){
+            if (e.getCliente() == cliente){
+                return false;
+            }
+        }
+        clientes.remove(cliente);
+        return true;
+    }
+
+    public Vuelo registrarVuelo(String fecha, String hora, Avion avion, Destino destino, boolean extraordinario){
+        Vuelo vuelo = new Vuelo(fecha, hora, avion, destino, extraordinario);
+        vuelos.add(vuelo);
+        return vuelo;
+    }
+
+    // si el vuelo tiene pasajes o carga no se elimina y devuelve false
+    public boolean eliminarVuelo(Vuelo vuelo){
+        for (Pasaje p : pasajes){
+            if (p.getVuelo() == vuelo){
+                return false;
+            }
+        }
+        if (vuelo.getCargaActualKg() > 0){
+            return false;
+        }
+        vuelos.remove(vuelo);
+        return true;
+    }
+
+    // arma la encomienda con su descuento pero no la guarda 
+    public Encomienda cotizarEncomienda(Cliente cliente, Vuelo vuelo, double pesoKg){
+        Encomienda encomienda = new Encomienda(cliente, vuelo, pesoKg);
+        if (cliente.tieneDescuento()){
+            encomienda.aplicarDescuento(10);
+        }
+        return encomienda;
+    }
+
+    // reserva el espacio en el vuelo devuelve null si no cabe el peso.
+    public Encomienda enviarEncomienda(Cliente cliente, Vuelo vuelo, double pesoKg){
+        if (!vuelo.agregarCarga(pesoKg)){
+            return null;
+        }
+        Encomienda encomienda = cotizarEncomienda(cliente, vuelo, pesoKg);
+        encomiendas.add(encomienda);
+        registrarVenta("Encomienda", "Sin especificar", encomienda.getPrecioFinal());
+        return encomienda;
+    }
+
+    // saca la carga vieja del vuelo y mete la nueva si no cabe deja todo como estaba
+    public boolean modificarPesoEncomienda(Encomienda encomienda, double nuevoPeso){
+        Vuelo vuelo = encomienda.getVuelo();
+        vuelo.quitarCarga(encomienda.getPesoKg());
+        if (!vuelo.agregarCarga(nuevoPeso)){
+            vuelo.agregarCarga(encomienda.getPesoKg());
+            return false;
+        }
+        encomienda.setPesoKg(nuevoPeso);
+        return true;
+    }
+
+    public void eliminarEncomienda(Encomienda encomienda){
+        encomienda.getVuelo().quitarCarga(encomienda.getPesoKg());
+        encomiendas.remove(encomienda);
+    }
+
+    // cambia el asiento de un pasaje por otro libre del mismo vuelo
+    public boolean cambiarAsiento(Pasaje pasaje, int numeroAsiento){
+        Asiento nuevo = pasaje.getVuelo().buscarAsiento(numeroAsiento);
+        if (nuevo == null || nuevo.estaOcupado()){
+            return false;
+        }
+        pasaje.getAsiento().liberar();
+        nuevo.ocupar();
+        pasaje.setAsiento(nuevo);
+        return true;
+    }
+
+    // libera el asiento, le resta un vuelo al cliente y saca el pasaje de la lista
+    public void eliminarPasaje(Pasaje pasaje){
+        pasaje.getAsiento().liberar();
+        pasaje.getCliente().decrementarVuelos();
+        pasajes.remove(pasaje);
+    }
+
+    public List<Venta> ventasPorFecha(String fecha){
+        List<Venta> resultado = new ArrayList<>();
+        for (Venta v : ventas){
+            if (v.getFecha().equals(fecha)){
+                resultado.add(v);
+            }
+        }
+        return resultado;
+    }
+
+    public void eliminarVenta(Venta venta){
+        ventas.remove(venta);
+    }
+
+    public boolean fechaValida(String fecha){
+        try{
+            LocalDate.parse(fecha);
+            return true;
+        } catch (DateTimeParseException e){
+            return false;
+        }
+    }
+
+    // revisa que la hora venga como hh:mm
+    public boolean horaValida(String hora){
+        try{
+            LocalTime.parse(hora);
+            return true;
+        } catch (DateTimeParseException e){
+            return false;
+        }
     }
 }
