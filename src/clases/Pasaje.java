@@ -35,6 +35,10 @@ public class Pasaje{
     public int getPrecioFinal(){
         return precioFinal;}
 
+    // para cambiar el asiento del pasaje por otro del mismo vuelo
+    public void setAsiento(Asiento asiento){
+        this.asiento = asiento;}
+
     @Override
     public String toString(){
         return "Pasaje " + cliente.getNombre() + " / " + vuelo.getDestino().getNombre() + " "

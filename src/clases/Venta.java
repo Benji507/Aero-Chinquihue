@@ -22,6 +22,10 @@ public class Venta{
     public String getMedioPago(){
         return medioPago;}
 
+    // las ventas que se crean solas quedan como "Sin especificar"
+    public void setMedioPago(String medioPago){
+        this.medioPago = medioPago;}
+
     @Override
     public String toString(){
         return fecha + " / " + servicio + " / " + medioPago + " / CLP" + monto;
