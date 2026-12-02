@@ -1,3 +1,4 @@
+// Integrantes: Benjamin Espinoza, Benjamin Paredes, Camilo Bustamante, Francisco Velasquez
 package vista;
 
 import controlador.ControladorAerolinea;
@@ -11,7 +12,8 @@ public class Main extends Application {
     public void start(Stage stage){
         ControladorAerolinea controlador = new ControladorAerolinea();
         controlador.poblarDatos();
-        stage.setScene(new Scene(new PasajeView(controlador), 900, 600));
+        // parte con la ventana principal que tiene el menu, no directo con PasajeView
+        stage.setScene(new Scene(new VentanaPrincipal(controlador, stage), 1000, 700));
         stage.setTitle("AeroChinquihue");
         stage.show();
     }
