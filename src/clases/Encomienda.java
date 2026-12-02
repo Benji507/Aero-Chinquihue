@@ -18,7 +18,7 @@ public class Encomienda {
         calcularPrecio();
    }
 
-    // este constructor usa el de arriba y le suma el cliente y el vuelo
+    // este constructor usa el de arriba (como hace Cliente) y le suma el cliente y el vuelo
     public Encomienda(Cliente cliente, Vuelo vuelo, double pesoKg){
         this(pesoKg, vuelo.getDestino(), vuelo.getFecha());
         this.cliente = cliente;

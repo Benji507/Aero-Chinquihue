@@ -22,7 +22,7 @@ public class Venta{
     public String getMedioPago(){
         return medioPago;}
 
-    // las ventas que se crean solas quedan como "Sin especificar"
+    // las ventas que se crean solas quedan como "Sin especificar", con esto se puede cambiar despues
     public void setMedioPago(String medioPago){
         this.medioPago = medioPago;}
 

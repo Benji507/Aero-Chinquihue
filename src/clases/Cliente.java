@@ -60,7 +60,7 @@ public class Cliente{
        }
    }
 
-    // descuento del 10% para clientes con más de 10 vuelos realizados
+    // Descuento del 10% para clientes con más de 10 vuelos realizados
     public boolean tieneDescuento(){
         return vuelosRealizados > VUELOS_PARA_DESCUENTO;
    }
