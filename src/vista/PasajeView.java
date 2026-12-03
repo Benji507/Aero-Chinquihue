@@ -28,7 +28,7 @@ public class PasajeView extends VBox {
 
     private final TableView<Pasaje> tabla = new TableView<>();
 
-    public PasajeView(ControladorAerolinea controlador) {
+    public PasajeView(ControladorAerolinea controlador){
         this.controlador = controlador;
         construirUI();
         conectarEventos();
@@ -36,7 +36,7 @@ public class PasajeView extends VBox {
         limpiarFormulario();
     }
 
-    private void construirUI() {
+    private void construirUI(){
         setSpacing(10);
         setPadding(new Insets(16));
 
@@ -50,12 +50,12 @@ public class PasajeView extends VBox {
         cbVuelo.setPromptText("Seleccione un vuelo");
         cbVuelo.setMaxWidth(Double.MAX_VALUE);
         cbVuelo.setItems(FXCollections.observableArrayList(controlador.getVuelos()));
-        cbVuelo.setConverter(new javafx.util.StringConverter<>() {
-            @Override public String toString(Vuelo v) {
+        cbVuelo.setConverter(new javafx.util.StringConverter<>(){
+            @Override public String toString(Vuelo v){
                 return v == null ? "" : v.getFecha() + " " + v.getHora() + " - " + v.getDestino().getNombre()
                         + " (" + v.asientosDisponibles() + " libres)";
             }
-            @Override public Vuelo fromString(String s) { return null; }
+            @Override public Vuelo fromString(String s){ return null; }
         });
 
         txtAsiento.setPrefWidth(100);
@@ -123,7 +123,7 @@ public class PasajeView extends VBox {
                 new Separator(), tituloTabla, tabla);
     }
 
-    private void conectarEventos() {
+    private void conectarEventos(){
         cbCliente.valueProperty().addListener((o, a, b) -> invalidarCalculo());
         cbVuelo.valueProperty().addListener((o, a, b) -> invalidarCalculo());
         txtAsiento.textProperty().addListener((o, a, b) -> invalidarCalculo());
@@ -138,41 +138,41 @@ public class PasajeView extends VBox {
         tabla.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> mostrarSeleccionado(b));
     }
 
-    private void invalidarCalculo() {
+    private void invalidarCalculo(){
         txtPrecioFinal.clear();
         txtDescuento.clear();
         btnRegistrar.setDisable(true);
     }
 
-    private Asiento validarDatos() {
+    private Asiento validarDatos(){
         Cliente cliente = cbCliente.getValue();
         Vuelo vuelo = cbVuelo.getValue();
 
-        if (cliente == null) { aviso("Seleccione un cliente."); return null; }
+        if (cliente == null){ aviso("Seleccione un cliente."); return null; }
         if (vuelo == null)   { aviso("Seleccione un vuelo.");   return null; }
 
         int numero;
         try {
             numero = Integer.parseInt(txtAsiento.getText().trim());
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException ex){
             aviso("El asiento debe ser un número entero.");
             return null;
         }
 
         Asiento asiento = vuelo.buscarAsiento(numero);
-        if (asiento == null) {
+        if (asiento == null){
             aviso("El asiento " + numero + " no existe. Este avión tiene del 1 al "
                     + vuelo.getAsientos().size() + ".");
             return null;
         }
-        if (asiento.estaOcupado()) {
+        if (asiento.estaOcupado()){
             aviso("El asiento " + numero + " ya está ocupado.");
             return null;
         }
         return asiento;
     }
 
-    private void calcularPrecio() {
+    private void calcularPrecio(){
         Asiento asiento = validarDatos();
         if (asiento == null) return;
 
@@ -191,8 +191,8 @@ public class PasajeView extends VBox {
         btnRegistrar.setDisable(false);
     }
 
-    private void registrarReserva() {
-        if (tabla.getSelectionModel().getSelectedItem() != null) {
+    private void registrarReserva(){
+        if (tabla.getSelectionModel().getSelectedItem() != null){
             aviso("Hay un pasaje seleccionado, presione Limpiar para registrar uno nuevo.");
             return;
         }
@@ -209,7 +209,7 @@ public class PasajeView extends VBox {
         if (conf.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
 
         Pasaje pasaje = controlador.reservarPasaje(cliente, vuelo, asiento.getNumero());
-        if (pasaje == null) {
+        if (pasaje == null){
             aviso("No se pudo reservar el asiento. Intente con otro.");
             return;
         }
@@ -222,7 +222,7 @@ public class PasajeView extends VBox {
         actualizarTabla();
     }
 
-    private void mostrarSeleccionado(Pasaje pasaje) {
+    private void mostrarSeleccionado(Pasaje pasaje){
         if (pasaje == null) return;
 
         cbCliente.setValue(pasaje.getCliente());
@@ -240,9 +240,9 @@ public class PasajeView extends VBox {
         cbVuelo.setDisable(true);
     }
 
-    private void modificarAsiento() {
+    private void modificarAsiento(){
         Pasaje seleccionado = tabla.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
+        if (seleccionado == null){
             aviso("Seleccione un pasaje de la tabla.");
             return;
         }
@@ -250,16 +250,16 @@ public class PasajeView extends VBox {
         int numero;
         try {
             numero = Integer.parseInt(txtAsiento.getText().trim());
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException ex){
             aviso("El asiento debe ser un número entero.");
             return;
         }
-        if (numero == seleccionado.getAsiento().getNumero()) {
+        if (numero == seleccionado.getAsiento().getNumero()){
             aviso("Ese ya es el asiento del pasaje, escriba otro.");
             return;
         }
 
-        if (!controlador.cambiarAsiento(seleccionado, numero)) {
+        if (!controlador.cambiarAsiento(seleccionado, numero)){
             aviso("El asiento " + numero + " no existe o ya está ocupado.");
             return;
         }
@@ -269,9 +269,9 @@ public class PasajeView extends VBox {
         limpiarFormulario();
     }
 
-    private void eliminarReserva() {
+    private void eliminarReserva(){
         Pasaje seleccionado = tabla.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
+        if (seleccionado == null){
             aviso("Seleccione un pasaje de la tabla.");
             return;
         }
@@ -290,11 +290,11 @@ public class PasajeView extends VBox {
     }
 
     // para que la tabla muestre los cambios
-    private void actualizarTabla() {
+    private void actualizarTabla(){
         tabla.setItems(FXCollections.observableArrayList(controlador.getPasajes()));
     }
 
-    private void limpiarFormulario() {
+    private void limpiarFormulario(){
         tabla.getSelectionModel().clearSelection();
         cbCliente.getSelectionModel().clearSelection();
         cbVuelo.getSelectionModel().clearSelection();
@@ -304,7 +304,7 @@ public class PasajeView extends VBox {
         invalidarCalculo();
     }
 
-    private void aviso(String mensaje) {
+    private void aviso(String mensaje){
         new Alert(Alert.AlertType.WARNING, mensaje).showAndWait();
     }
 }

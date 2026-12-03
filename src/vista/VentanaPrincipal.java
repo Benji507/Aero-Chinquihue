@@ -26,7 +26,7 @@ public class VentanaPrincipal extends BorderPane {
     private final Button btnVentas = new Button("Ventas");
     private final Button btnCerrar = new Button("Cerrar Sesión");
 
-    public VentanaPrincipal(ControladorAerolinea controlador, Stage stage) {
+    public VentanaPrincipal(ControladorAerolinea controlador, Stage stage){
         this.controlador = controlador;
         this.stage = stage;
         construirUI();
@@ -34,7 +34,7 @@ public class VentanaPrincipal extends BorderPane {
         mostrarInicio();
     }
 
-    private void construirUI() {
+    private void construirUI(){
         lblTitulo.setFont(Font.font(null, FontWeight.BOLD, 22));
         VBox cabecera = new VBox(5, lblTitulo, lblSubtitulo);
         cabecera.setPadding(new Insets(16));
@@ -62,7 +62,7 @@ public class VentanaPrincipal extends BorderPane {
         setLeft(menu);
     }
 
-    private void conectarEventos() {
+    private void conectarEventos(){
         btnInicio.setOnAction(e -> mostrarInicio());
         btnPasajes.setOnAction(e -> mostrarPasajes());
         btnEncomiendas.setOnAction(e -> mostrarEncomiendas());
@@ -73,37 +73,37 @@ public class VentanaPrincipal extends BorderPane {
         btnCerrar.setOnAction(e -> stage.close());
     }
 
-    private void mostrarInicio() {
+    private void mostrarInicio(){
         lblTitulo.setText("Bienvenido a AeroChinquihue");
         lblSubtitulo.setText("Sistema de Gestión Aeropuerto");
         setCenter(new InicioView());
     }
 
-    private void mostrarPasajes() {
+    private void mostrarPasajes(){
         lblTitulo.setText("Pasajes");
         lblSubtitulo.setText("Reserva de pasajes");
         setCenter(new PasajeView(controlador));
     }
 
-    private void mostrarEncomiendas() {
+    private void mostrarEncomiendas(){
         lblTitulo.setText("Encomiendas");
         lblSubtitulo.setText("Envío de encomiendas");
         setCenter(new EncomiendaView(controlador));
     }
 
-    private void mostrarVuelos() {
+    private void mostrarVuelos(){
         lblTitulo.setText("Vuelos");
         lblSubtitulo.setText("Consulta de vuelos");
         setCenter(new VueloView(controlador));
     }
 
-    private void mostrarVentas() {
+    private void mostrarVentas(){
         lblTitulo.setText("Ventas");
         lblSubtitulo.setText("Registro de ventas");
         setCenter(new VentaView(controlador));
     }
 
-    private void mostrarClientes() {
+    private void mostrarClientes(){
         lblTitulo.setText("Clientes");
         lblSubtitulo.setText("Registro y consulta de clientes");
         setCenter(new ClienteView(controlador));

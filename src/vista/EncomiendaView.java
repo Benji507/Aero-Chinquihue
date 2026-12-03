@@ -30,7 +30,7 @@ public class EncomiendaView extends VBox {
 
     private final TableView<Encomienda> tabla = new TableView<>();
 
-    public EncomiendaView(ControladorAerolinea controlador) {
+    public EncomiendaView(ControladorAerolinea controlador){
         this.controlador = controlador;
         construirUI();
         conectarEventos();
@@ -38,7 +38,7 @@ public class EncomiendaView extends VBox {
         limpiarFormulario();
     }
 
-    private void construirUI() {
+    private void construirUI(){
         setSpacing(10);
         setPadding(new Insets(16));
 
@@ -51,12 +51,12 @@ public class EncomiendaView extends VBox {
 
         cbVuelo.setPromptText("Seleccione un vuelo");
         cbVuelo.setMaxWidth(Double.MAX_VALUE);
-        cbVuelo.setConverter(new javafx.util.StringConverter<>() {
-            @Override public String toString(Vuelo v) {
+        cbVuelo.setConverter(new javafx.util.StringConverter<>(){
+            @Override public String toString(Vuelo v){
                 return v == null ? "" : v.getFecha() + " " + v.getHora() + " - " + v.getDestino().getNombre()
                         + " (" + v.cargaDisponible() + " kg libres)";
             }
-            @Override public Vuelo fromString(String s) { return null; }
+            @Override public Vuelo fromString(String s){ return null; }
         });
 
         txtPeso.setPrefWidth(100);
@@ -129,7 +129,7 @@ public class EncomiendaView extends VBox {
                 new Separator(), tituloTabla, tabla);
     }
 
-    private void conectarEventos() {
+    private void conectarEventos(){
         // si cambia algo del formulario hay que volver a calcular el precio
         cbCliente.valueProperty().addListener((o, a, b) -> invalidarCalculo());
         cbVuelo.valueProperty().addListener((o, a, b) -> invalidarCalculo());
@@ -144,18 +144,18 @@ public class EncomiendaView extends VBox {
         tabla.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> mostrarSeleccionada(b));
     }
 
-    private void invalidarCalculo() {
+    private void invalidarCalculo(){
         txtPrecioFinal.clear();
         txtDescuento.clear();
         txtFechaEntrega.clear();
         btnRegistrar.setDisable(true);
     }
 
-    private String textoDescuento(Encomienda encomienda) {
+    private String textoDescuento(Encomienda encomienda){
         return encomienda.getDescuento() == 0 ? "Sin descuento" : encomienda.getDescuento() + "%";
     }
 
-    private void mostrarSeleccionada(Encomienda encomienda) {
+    private void mostrarSeleccionada(Encomienda encomienda){
         if (encomienda == null) return;
 
         cbCliente.setValue(encomienda.getCliente());
@@ -172,28 +172,28 @@ public class EncomiendaView extends VBox {
         cbVuelo.setDisable(true);
     }
 
-    private boolean pesoValido() {
+    private boolean pesoValido(){
         double peso;
         try {
             peso = Double.parseDouble(txtPeso.getText().trim());
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException ex){
             aviso("El peso debe ser un número (con punto si tiene decimales).");
             return false;
         }
-        if (peso <= 0) {
+        if (peso <= 0){
             aviso("El peso debe ser mayor que 0.");
             return false;
         }
         return true;
     }
 
-    private boolean validarDatos() {
-        if (cbCliente.getValue() == null) { aviso("Seleccione un cliente."); return false; }
+    private boolean validarDatos(){
+        if (cbCliente.getValue() == null){ aviso("Seleccione un cliente."); return false; }
         if (cbVuelo.getValue() == null)   { aviso("Seleccione un vuelo.");   return false; }
         return pesoValido();
     }
 
-    private void calcularPrecio() {
+    private void calcularPrecio(){
         if (!validarDatos()) return;
 
         double peso = Double.parseDouble(txtPeso.getText().trim());
@@ -207,8 +207,8 @@ public class EncomiendaView extends VBox {
         btnRegistrar.setDisable(false);
     }
 
-    private void registrarEncomienda() {
-        if (tabla.getSelectionModel().getSelectedItem() != null) {
+    private void registrarEncomienda(){
+        if (tabla.getSelectionModel().getSelectedItem() != null){
             aviso("Hay una encomienda seleccionada, presione Limpiar para registrar una nueva.");
             return;
         }
@@ -225,7 +225,7 @@ public class EncomiendaView extends VBox {
         if (conf.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
 
         Encomienda encomienda = controlador.enviarEncomienda(cliente, vuelo, peso);
-        if (encomienda == null) {
+        if (encomienda == null){
             aviso("El vuelo no tiene capacidad para ese peso. Disponible: " + vuelo.cargaDisponible() + " kg.");
             return;
         }
@@ -236,16 +236,16 @@ public class EncomiendaView extends VBox {
         limpiarFormulario();
     }
 
-    private void modificarEncomienda() {
+    private void modificarEncomienda(){
         Encomienda seleccionada = tabla.getSelectionModel().getSelectedItem();
-        if (seleccionada == null) {
+        if (seleccionada == null){
             aviso("Seleccione una encomienda de la tabla.");
             return;
         }
         if (!pesoValido()) return;
 
         double peso = Double.parseDouble(txtPeso.getText().trim());
-        if (!controlador.modificarPesoEncomienda(seleccionada, peso)) {
+        if (!controlador.modificarPesoEncomienda(seleccionada, peso)){
             aviso("El vuelo no tiene capacidad para ese nuevo peso.");
             return;
         }
@@ -255,9 +255,9 @@ public class EncomiendaView extends VBox {
         new Alert(Alert.AlertType.INFORMATION, "Encomienda modificada.").showAndWait();
     }
 
-    private void eliminarEncomienda() {
+    private void eliminarEncomienda(){
         Encomienda seleccionada = tabla.getSelectionModel().getSelectedItem();
-        if (seleccionada == null) {
+        if (seleccionada == null){
             aviso("Seleccione una encomienda de la tabla.");
             return;
         }
@@ -275,12 +275,12 @@ public class EncomiendaView extends VBox {
     }
 
     // vuelvo a cargar la tabla y los vuelos para que se vea la carga libre al dia
-    private void actualizarDatos() {
+    private void actualizarDatos(){
         tabla.setItems(FXCollections.observableArrayList(controlador.getEncomiendas()));
         cbVuelo.setItems(FXCollections.observableArrayList(controlador.getVuelos()));
     }
 
-    private void limpiarFormulario() {
+    private void limpiarFormulario(){
         tabla.getSelectionModel().clearSelection();
         cbCliente.getSelectionModel().clearSelection();
         cbVuelo.getSelectionModel().clearSelection();
@@ -290,7 +290,7 @@ public class EncomiendaView extends VBox {
         invalidarCalculo();
     }
 
-    private void aviso(String mensaje) {
+    private void aviso(String mensaje){
         new Alert(Alert.AlertType.WARNING, mensaje).showAndWait();
     }
 }

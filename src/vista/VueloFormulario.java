@@ -24,7 +24,7 @@ public class VueloFormulario extends VBox {
     private final Button btnGuardar = new Button("Guardar");
     private final Button btnCancelar = new Button("Cancelar");
 
-    public VueloFormulario(ControladorAerolinea controlador, VueloView vistaVuelos, Vuelo vuelo, Stage ventana) {
+    public VueloFormulario(ControladorAerolinea controlador, VueloView vistaVuelos, Vuelo vuelo, Stage ventana){
         this.controlador = controlador;
         this.vistaVuelos = vistaVuelos;
         this.vuelo = vuelo;
@@ -34,7 +34,7 @@ public class VueloFormulario extends VBox {
         if (vuelo != null) cargarDatos();
     }
 
-    private void construirUI() {
+    private void construirUI(){
         setSpacing(10);
         setPadding(new Insets(16));
 
@@ -71,12 +71,12 @@ public class VueloFormulario extends VBox {
         getChildren().addAll(datos, botones);
     }
 
-    private void conectarEventos() {
+    private void conectarEventos(){
         btnGuardar.setOnAction(e -> guardar());
         btnCancelar.setOnAction(e -> ventana.close());
     }
 
-    private void cargarDatos() {
+    private void cargarDatos(){
         txtFecha.setText(vuelo.getFecha());
         txtHora.setText(vuelo.getHora());
         cbAvion.setValue(vuelo.getAvion());
@@ -89,28 +89,28 @@ public class VueloFormulario extends VBox {
         chkExtraordinario.setDisable(true);
     }
 
-    private void guardar() {
+    private void guardar(){
         String fecha = txtFecha.getText().trim();
         String hora = txtHora.getText().trim();
 
-        if (!controlador.fechaValida(fecha)) {
+        if (!controlador.fechaValida(fecha)){
             aviso("La fecha debe tener el formato aaaa-mm-dd.");
             return;
         }
-        if (!controlador.horaValida(hora)) {
+        if (!controlador.horaValida(hora)){
             aviso("La hora debe tener el formato hh:mm.");
             return;
         }
 
         String mensaje;
-        if (vuelo == null) {
+        if (vuelo == null){
             Avion avion = cbAvion.getValue();
             Destino destino = cbDestino.getValue();
-            if (avion == null) {
+            if (avion == null){
                 aviso("Seleccione un avión.");
                 return;
             }
-            if (destino == null) {
+            if (destino == null){
                 aviso("Seleccione un destino.");
                 return;
             }
@@ -127,7 +127,7 @@ public class VueloFormulario extends VBox {
         ventana.close();
     }
 
-    private void aviso(String mensaje) {
+    private void aviso(String mensaje){
         new Alert(Alert.AlertType.WARNING, mensaje).showAndWait();
     }
 }

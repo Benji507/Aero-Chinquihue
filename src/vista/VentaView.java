@@ -29,14 +29,14 @@ public class VentaView extends VBox {
 
     private final TableView<Venta> tabla = new TableView<>();
 
-    public VentaView(ControladorAerolinea controlador) {
+    public VentaView(ControladorAerolinea controlador){
         this.controlador = controlador;
         construirUI();
         conectarEventos();
         actualizarTabla();
     }
 
-    private void construirUI() {
+    private void construirUI(){
         setSpacing(10);
         setPadding(new Insets(16));
 
@@ -101,7 +101,7 @@ public class VentaView extends VBox {
                 new Separator(), tituloDatos, datos, botones);
     }
 
-    private void conectarEventos() {
+    private void conectarEventos(){
         btnConsultar.setOnAction(e -> consultar());
         btnRegistrar.setOnAction(e -> registrarVenta());
         btnModificar.setOnAction(e -> modificarMedioPago());
@@ -112,7 +112,7 @@ public class VentaView extends VBox {
         tabla.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> mostrarSeleccionada(b));
     }
 
-    private void mostrarSeleccionada(Venta venta) {
+    private void mostrarSeleccionada(Venta venta){
         if (venta == null) return;
 
         cbServicio.setValue(venta.getServicio());
@@ -124,31 +124,31 @@ public class VentaView extends VBox {
         txtMonto.setDisable(true);
     }
 
-    private void consultar() {
+    private void consultar(){
         String fecha = txtFechaConsulta.getText().trim();
 
         // si dejo la fecha vacia muestra todas las ventas
-        if (fecha.isEmpty()) {
+        if (fecha.isEmpty()){
             actualizarTabla();
             return;
         }
-        if (!controlador.fechaValida(fecha)) {
+        if (!controlador.fechaValida(fecha)){
             aviso("La fecha debe tener el formato aaaa-mm-dd.");
             return;
         }
         tabla.setItems(FXCollections.observableArrayList(controlador.ventasPorFecha(fecha)));
     }
 
-    private void registrarVenta() {
-        if (tabla.getSelectionModel().getSelectedItem() != null) {
+    private void registrarVenta(){
+        if (tabla.getSelectionModel().getSelectedItem() != null){
             aviso("Hay una venta seleccionada, presione Limpiar para registrar una nueva.");
             return;
         }
-        if (cbServicio.getValue() == null) {
+        if (cbServicio.getValue() == null){
             aviso("Seleccione un servicio.");
             return;
         }
-        if (cbMedioPago.getValue() == null) {
+        if (cbMedioPago.getValue() == null){
             aviso("Seleccione un medio de pago.");
             return;
         }
@@ -156,11 +156,11 @@ public class VentaView extends VBox {
         int monto;
         try {
             monto = Integer.parseInt(txtMonto.getText().trim());
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException ex){
             aviso("El monto debe ser un número entero.");
             return;
         }
-        if (monto <= 0) {
+        if (monto <= 0){
             aviso("El monto debe ser mayor que 0.");
             return;
         }
@@ -170,13 +170,13 @@ public class VentaView extends VBox {
         new Alert(Alert.AlertType.INFORMATION, "Venta registrada.").showAndWait();
     }
 
-    private void modificarMedioPago() {
+    private void modificarMedioPago(){
         Venta seleccionada = tabla.getSelectionModel().getSelectedItem();
-        if (seleccionada == null) {
+        if (seleccionada == null){
             aviso("Seleccione una venta de la tabla.");
             return;
         }
-        if (cbMedioPago.getValue() == null) {
+        if (cbMedioPago.getValue() == null){
             aviso("Seleccione un medio de pago.");
             return;
         }
@@ -186,9 +186,9 @@ public class VentaView extends VBox {
         new Alert(Alert.AlertType.INFORMATION, "Medio de pago modificado.").showAndWait();
     }
 
-    private void eliminarVenta() {
+    private void eliminarVenta(){
         Venta seleccionada = tabla.getSelectionModel().getSelectedItem();
-        if (seleccionada == null) {
+        if (seleccionada == null){
             aviso("Seleccione una venta de la tabla.");
             return;
         }
@@ -204,12 +204,12 @@ public class VentaView extends VBox {
         limpiarFormulario();
     }
 
-    private void actualizarTabla() {
+    private void actualizarTabla(){
         tabla.setItems(FXCollections.observableArrayList(controlador.getVentas()));
     }
 
     // deja el formulario y la consulta vacios y muestra todas las ventas de nuevo
-    private void limpiarFormulario() {
+    private void limpiarFormulario(){
         tabla.getSelectionModel().clearSelection();
         cbServicio.setValue(null);
         cbMedioPago.setValue(null);
@@ -220,7 +220,7 @@ public class VentaView extends VBox {
         actualizarTabla();
     }
 
-    private void aviso(String mensaje) {
+    private void aviso(String mensaje){
         new Alert(Alert.AlertType.WARNING, mensaje).showAndWait();
     }
 }

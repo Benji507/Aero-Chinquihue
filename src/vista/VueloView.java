@@ -28,14 +28,14 @@ public class VueloView extends VBox {
 
     private final TableView<Vuelo> tabla = new TableView<>();
 
-    public VueloView(ControladorAerolinea controlador) {
+    public VueloView(ControladorAerolinea controlador){
         this.controlador = controlador;
         construirUI();
         conectarEventos();
         actualizarTabla();
     }
 
-    private void construirUI() {
+    private void construirUI(){
         setSpacing(10);
         setPadding(new Insets(16));
 
@@ -99,7 +99,7 @@ public class VueloView extends VBox {
         getChildren().addAll(tituloBusqueda, busqueda, new Separator(), tituloTabla, tabla, botones);
     }
 
-    private void conectarEventos() {
+    private void conectarEventos(){
         btnBuscar.setOnAction(e -> buscar());
         btnLimpiar.setOnAction(e -> actualizarTabla());
         btnNuevo.setOnAction(e -> abrirFormulario(null));
@@ -107,13 +107,13 @@ public class VueloView extends VBox {
         btnEliminar.setOnAction(e -> eliminarVuelo());
     }
 
-    private void buscar() {
+    private void buscar(){
         Destino destino = cbDestino.getValue();   // null quiere decir todos los destinos
         String fecha = txtFecha.getText().trim();
 
-        if (fecha.isEmpty()) {
+        if (fecha.isEmpty()){
             fecha = null;
-        } else if (!controlador.fechaValida(fecha)) {
+        } else if (!controlador.fechaValida(fecha)){
             aviso("La fecha debe tener el formato aaaa-mm-dd.");
             return;
         }
@@ -123,14 +123,14 @@ public class VueloView extends VBox {
     }
 
     // deja los filtros vacios y muestra todos los vuelos
-    public void actualizarTabla() {
+    public void actualizarTabla(){
         cbDestino.getSelectionModel().clearSelection();
         txtFecha.clear();
         tabla.setItems(FXCollections.observableArrayList(controlador.getVuelos()));
     }
 
     // abre una ventana nueva con el formulario si vuelo es null crea uno nuevo
-    private void abrirFormulario(Vuelo vuelo) {
+    private void abrirFormulario(Vuelo vuelo){
         Stage ventana = new Stage();
         VueloFormulario formulario = new VueloFormulario(controlador, this, vuelo, ventana);
         ventana.setScene(new Scene(formulario, 400, 330));
@@ -138,18 +138,18 @@ public class VueloView extends VBox {
         ventana.show();
     }
 
-    private void modificarVuelo() {
+    private void modificarVuelo(){
         Vuelo seleccionado = tabla.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
+        if (seleccionado == null){
             aviso("Seleccione un vuelo de la tabla.");
             return;
         }
         abrirFormulario(seleccionado);
     }
 
-    private void eliminarVuelo() {
+    private void eliminarVuelo(){
         Vuelo seleccionado = tabla.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
+        if (seleccionado == null){
             aviso("Seleccione un vuelo de la tabla.");
             return;
         }
@@ -161,14 +161,14 @@ public class VueloView extends VBox {
         conf.setContentText("¿Confirma que desea eliminarlo?");
         if (conf.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
 
-        if (!controlador.eliminarVuelo(seleccionado)) {
+        if (!controlador.eliminarVuelo(seleccionado)){
             aviso("No se puede eliminar, el vuelo tiene pasajes o carga registrada.");
             return;
         }
         actualizarTabla();
     }
 
-    private void aviso(String mensaje) {
+    private void aviso(String mensaje){
         new Alert(Alert.AlertType.WARNING, mensaje).showAndWait();
     }
 }

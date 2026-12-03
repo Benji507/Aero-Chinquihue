@@ -28,14 +28,14 @@ public class ClienteView extends VBox {
     // la tabla guarda objeto cliente
     private final TableView<Cliente> tabla = new TableView<>();
 
-    public ClienteView(ControladorAerolinea controlador) {
+    public ClienteView(ControladorAerolinea controlador){
         this.controlador = controlador;
         construirUI();
         conectarEventos();
         actualizarTabla();
     }
 
-    private void construirUI() {
+    private void construirUI(){
         setSpacing(10);
         setPadding(new Insets(16));
 
@@ -83,7 +83,7 @@ public class ClienteView extends VBox {
         getChildren().addAll(titulo, datos, botones, new Separator(), tituloTabla, tabla);
     }
 
-    private void conectarEventos() {
+    private void conectarEventos(){
         btnRegistrar.setOnAction(e -> registrarCliente());
         btnConsultar.setOnAction(e -> actualizarTabla());
         btnModificar.setOnAction(e -> modificarCliente());
@@ -94,28 +94,28 @@ public class ClienteView extends VBox {
         tabla.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> mostrarSeleccionado(b));
     }
 
-    private void mostrarSeleccionado(Cliente cliente) {
+    private void mostrarSeleccionado(Cliente cliente){
         if (cliente == null) return;
         txtNombre.setText(cliente.getNombre());
         txtRut.setText(cliente.getRut());
         txtTelefono.setText(cliente.getTelefono());
     }
 
-    private boolean camposCompletos() {
+    private boolean camposCompletos(){
         if (txtNombre.getText().trim().isEmpty()
                 || txtRut.getText().trim().isEmpty()
-                || txtTelefono.getText().trim().isEmpty()) {
+                || txtTelefono.getText().trim().isEmpty()){
             aviso("Complete nombre, RUT y teléfono.");
             return false;
         }
         return true;
     }
 
-    private void registrarCliente() {
+    private void registrarCliente(){
         if (!camposCompletos()) return;
 
         String rut = txtRut.getText().trim();
-        if (controlador.buscarCliente(rut) != null) {
+        if (controlador.buscarCliente(rut) != null){
             aviso("Ya existe un cliente con ese RUT.");
             return;
         }
@@ -126,9 +126,9 @@ public class ClienteView extends VBox {
         new Alert(Alert.AlertType.INFORMATION, "Cliente registrado.").showAndWait();
     }
 
-    private void modificarCliente() {
+    private void modificarCliente(){
         Cliente seleccionado = tabla.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
+        if (seleccionado == null){
             aviso("Seleccione un cliente de la tabla.");
             return;
         }
@@ -137,7 +137,7 @@ public class ClienteView extends VBox {
         // el rut puede quedar igual, pero no repetido con otro cliente
         String rut = txtRut.getText().trim();
         Cliente otro = controlador.buscarCliente(rut);
-        if (otro != null && otro != seleccionado) {
+        if (otro != null && otro != seleccionado){
             aviso("Ya existe otro cliente con ese RUT.");
             return;
         }
@@ -150,9 +150,9 @@ public class ClienteView extends VBox {
         new Alert(Alert.AlertType.INFORMATION, "Cliente modificado.").showAndWait();
     }
 
-    private void eliminarCliente() {
+    private void eliminarCliente(){
         Cliente seleccionado = tabla.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
+        if (seleccionado == null){
             aviso("Seleccione un cliente de la tabla.");
             return;
         }
@@ -163,7 +163,7 @@ public class ClienteView extends VBox {
         conf.setContentText("¿Confirma que desea eliminarlo?");
         if (conf.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
 
-        if (!controlador.eliminarCliente(seleccionado)) {
+        if (!controlador.eliminarCliente(seleccionado)){
             aviso("No se puede eliminar, el cliente tiene pasajes o encomiendas registradas.");
             return;
         }
@@ -172,18 +172,18 @@ public class ClienteView extends VBox {
     }
 
     // para que la tabla muestre los cambios
-    private void actualizarTabla() {
+    private void actualizarTabla(){
         tabla.setItems(FXCollections.observableArrayList(controlador.getClientes()));
     }
 
-    private void limpiarFormulario() {
+    private void limpiarFormulario(){
         txtNombre.clear();
         txtRut.clear();
         txtTelefono.clear();
         tabla.getSelectionModel().clearSelection();
     }
 
-    private void aviso(String mensaje) {
+    private void aviso(String mensaje){
         new Alert(Alert.AlertType.WARNING, mensaje).showAndWait();
     }
 }
