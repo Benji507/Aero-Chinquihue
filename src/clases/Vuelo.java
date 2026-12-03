@@ -22,7 +22,7 @@ public class Vuelo{
         generarAsientos();
    }
 
-    // Crea los asientos segun la capacidad del avion (2 columnas A y B)
+    // crea los asientos segun la capacidad del avion (2 columnas A y B)
     public void generarAsientos(){
         asientos.clear();
         for (int i = 1; i <= avion.getCapacidadPasajeros(); i++){
@@ -47,7 +47,13 @@ public class Vuelo{
     public List<Asiento> getAsientos(){
         return asientos;}
 
-        // Busca un asiento por su numero y devuelve null si no lo encuentra
+    // estos dos son para poder cambiar la fecha y la hora desde la pantalla de vuelos
+    public void setFecha(String fecha){
+        this.fecha = fecha;}
+    public void setHora(String hora){
+        this.hora = hora;}
+
+        // busca un asiento por su numero y devuelve null si no lo encuentra
     public Asiento buscarAsiento(int numero){
         for (Asiento a : asientos){
             if (a.getNumero() == numero){
@@ -66,7 +72,7 @@ public class Vuelo{
        }
         return libres;
    }
-   // Intenta reservar un asiento
+   // intenta reservar un asiento
     public boolean reservarAsiento(Asiento a){
         if (a == null || !asientos.contains(a) || a.estaOcupado()){
             return false;
@@ -74,17 +80,24 @@ public class Vuelo{
         a.ocupar();
         return true;
    }
-   //Devuelve la carga disponible en kg
+   // devuelve la carga disponible en kg
     public double cargaDisponible(){
         return avion.getPesoMaximo() - cargaActualKg;
    }
-   // Si no queda espacio no se agrega la carga y devuelve false
+   // si no queda espacio no se agrega la carga y devuelve false
     public boolean agregarCarga(double kg){
         if (kg <= 0 || kg > cargaDisponible()){
             return false;
        }
         cargaActualKg += kg;
         return true;
+   }
+   // saca la carga de una encomienda que se elimino o cambio de peso
+    public void quitarCarga(double kg){
+        cargaActualKg -= kg;
+        if (cargaActualKg < 0){
+            cargaActualKg = 0;
+       }
    }
 
     @Override

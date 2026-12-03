@@ -53,7 +53,14 @@ public class Cliente{
         vuelosRealizados++;
    }
 
-    // Descuento del 10% para clientes con más de 10 vuelos realizados
+    // se usa al eliminar un pasaje para que no queden vuelos de mas
+    public void decrementarVuelos(){
+        if (vuelosRealizados > 0){
+            vuelosRealizados--;
+       }
+   }
+
+    // descuento del 10% para clientes con más de 10 vuelos realizados
     public boolean tieneDescuento(){
         return vuelosRealizados > VUELOS_PARA_DESCUENTO;
    }

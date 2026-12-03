@@ -7,6 +7,8 @@ public class Encomienda {
     private int precioFinal;
     private String fechaEntrega;
     private double descuento; // porcentaje 0-100
+    private Cliente cliente;
+    private Vuelo vuelo;
 
     public Encomienda(double pesoKg, Destino destino, String fechaEntrega){
         this.pesoKg = pesoKg;
@@ -14,6 +16,13 @@ public class Encomienda {
         this.fechaEntrega = fechaEntrega;
         this.descuento = 0;
         calcularPrecio();
+   }
+
+    // este constructor usa el de arriba y le suma el cliente y el vuelo
+    public Encomienda(Cliente cliente, Vuelo vuelo, double pesoKg){
+        this(pesoKg, vuelo.getDestino(), vuelo.getFecha());
+        this.cliente = cliente;
+        this.vuelo = vuelo;
    }
 
     public int calcularPrecio(){
@@ -37,6 +46,18 @@ public class Encomienda {
         return precioFinal;}
     public String getFechaEntrega(){
         return fechaEntrega;}
+    public double getDescuento(){
+        return descuento;}
+    public Cliente getCliente(){
+        return cliente;}
+    public Vuelo getVuelo(){
+        return vuelo;}
+
+    // cambia el peso y vuelve a calcular el precio con el descuento que ya tenia
+    public void setPesoKg(double pesoKg){
+        this.pesoKg = pesoKg;
+        calcularPrecio();
+   }
 
     @Override
     public String toString(){
