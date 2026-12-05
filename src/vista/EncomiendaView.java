@@ -277,6 +277,7 @@ public class EncomiendaView extends VBox {
     // vuelvo a cargar la tabla y los vuelos para que se vea la carga libre al dia
     private void actualizarDatos(){
         tabla.setItems(FXCollections.observableArrayList(controlador.getEncomiendas()));
+        tabla.refresh();   // <- LINEA AGREGADA: fuerza a la tabla a redibujar precio y peso
         cbVuelo.setItems(FXCollections.observableArrayList(controlador.getVuelos()));
     }
 
