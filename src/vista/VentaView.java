@@ -8,6 +8,8 @@ import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
+import java.util.List;
+
 import clases.*;
 import controlador.ControladorAerolinea;
 
@@ -26,6 +28,8 @@ public class VentaView extends VBox {
     private final Button btnModificar = new Button("Modificar medio de pago");
     private final Button btnEliminar = new Button("Eliminar venta");
     private final Button btnLimpiar = new Button("Limpiar");
+
+    private final Label lblTotal = new Label("Total: $0");
 
     private final TableView<Venta> tabla = new TableView<>();
 
@@ -54,6 +58,8 @@ public class VentaView extends VBox {
 
         Label tituloTabla = new Label("Registro de ventas");
         tituloTabla.setFont(Font.font(null, FontWeight.BOLD, 16));
+
+        lblTotal.setFont(Font.font(null, FontWeight.BOLD, 13));
 
         // las columnas se arman igual que en las otras tablas
         TableColumn<Venta, String> colServicio = new TableColumn<>("Servicio");
@@ -97,7 +103,7 @@ public class VentaView extends VBox {
 
         HBox botones = new HBox(12, btnRegistrar, btnModificar, btnEliminar, btnLimpiar);
 
-        getChildren().addAll(tituloConsulta, consulta, new Separator(), tituloTabla, tabla,
+        getChildren().addAll(tituloConsulta, consulta, new Separator(), tituloTabla, lblTotal, tabla,
                 new Separator(), tituloDatos, datos, botones);
     }
 
@@ -136,7 +142,10 @@ public class VentaView extends VBox {
             aviso("La fecha debe tener el formato aaaa-mm-dd.");
             return;
         }
-        tabla.setItems(FXCollections.observableArrayList(controlador.ventasPorFecha(fecha)));
+        List<Venta> lista = controlador.ventasPorFecha(fecha);
+        tabla.setItems(FXCollections.observableArrayList(lista));
+        tabla.refresh();
+        mostrarTotal(lista);
     }
 
     private void registrarVenta(){
@@ -204,8 +213,17 @@ public class VentaView extends VBox {
         limpiarFormulario();
     }
 
+    // suma los montos de la lista que se esta mostrando
+    private void mostrarTotal(List<Venta> lista){
+        int total = 0;
+        for (Venta v : lista) total += v.getMonto();
+        lblTotal.setText("Total: $" + total + "  (" + lista.size() + " ventas)");
+    }
+
     private void actualizarTabla(){
         tabla.setItems(FXCollections.observableArrayList(controlador.getVentas()));
+        tabla.refresh();
+        mostrarTotal(controlador.getVentas());
     }
 
     // deja el formulario y la consulta vacios y muestra todas las ventas de nuevo
