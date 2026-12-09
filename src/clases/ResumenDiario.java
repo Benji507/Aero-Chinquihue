@@ -1,6 +1,6 @@
 package clases;
 
-// Resumen de las ventas de un dia: cantidad y total por servicio
+// Resumen de las ventas de un dia
 public class ResumenDiario{
 
     private final String fecha;
