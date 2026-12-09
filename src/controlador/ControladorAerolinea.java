@@ -18,6 +18,9 @@ public class ControladorAerolinea{
     private List<Encomienda> encomiendas = new ArrayList<>();
     private boolean estadoEmergencia = false;
 
+    // medios de pago para pasajes, encomiendas y ventas (una sola lista para todas las pantallas)
+    public static final List<String> MEDIOS_PAGO = List.of("Efectivo", "Débito", "Crédito", "Transferencia");
+
     public List<Vuelo> getVuelos(){
         return vuelos;}
     public List<Cliente> getClientes(){
@@ -175,15 +178,20 @@ public class ControladorAerolinea{
         return encomienda;
     }
 
-    // reserva el espacio en el vuelo devuelve null si no cabe el peso.
-    public Encomienda enviarEncomienda(Cliente cliente, Vuelo vuelo, double pesoKg){
+    // reserva el espacio en el vuelo y registra la venta con el medio de pago. null si no cabe el peso.
+    public Encomienda enviarEncomienda(Cliente cliente, Vuelo vuelo, double pesoKg, String medioPago){
         if (!vuelo.agregarCarga(pesoKg)){
             return null;
         }
         Encomienda encomienda = cotizarEncomienda(cliente, vuelo, pesoKg);
         encomiendas.add(encomienda);
-        registrarVenta("Encomienda", "Sin especificar", encomienda.getPrecioFinal());
+        registrarVenta("Encomienda", medioPago, encomienda.getPrecioFinal());
         return encomienda;
+    }
+
+    // igual que el de arriba pero sin indicar el medio de pago
+    public Encomienda enviarEncomienda(Cliente cliente, Vuelo vuelo, double pesoKg){
+        return enviarEncomienda(cliente, vuelo, pesoKg, "Sin especificar");
     }
 
     // saca la carga vieja del vuelo y mete la nueva si no cabe deja todo como estaba
@@ -230,6 +238,21 @@ public class ControladorAerolinea{
             }
         }
         return resultado;
+    }
+
+    // cantidad de ventas y total del dia, separado por pasajes y encomiendas
+    public ResumenDiario resumenDiario(String fecha){
+        int cantPasajes = 0, totalPasajes = 0, cantEncomiendas = 0, totalEncomiendas = 0;
+        for (Venta v : ventasPorFecha(fecha)){
+            if (v.getServicio().equals("Pasaje")){
+                cantPasajes++;
+                totalPasajes += v.getMonto();
+            } else if (v.getServicio().equals("Encomienda")){
+                cantEncomiendas++;
+                totalEncomiendas += v.getMonto();
+            }
+        }
+        return new ResumenDiario(fecha, cantPasajes, totalPasajes, cantEncomiendas, totalEncomiendas);
     }
 
     public void eliminarVenta(Venta venta){
