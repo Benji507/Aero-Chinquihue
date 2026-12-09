@@ -17,6 +17,9 @@ public class VentaView extends VBox {
 
     private final TextField txtFechaConsulta = new TextField();
     private final Button btnConsultar = new Button("Consultar");
+    private final Button btnResumen = new Button("Resumen del día");
+    private final Label lblResumen = new Label();
+    private final boolean esGerente;
 
     private final ComboBox<String> cbServicio = new ComboBox<>();
     private final ComboBox<String> cbMedioPago = new ComboBox<>();
@@ -29,8 +32,15 @@ public class VentaView extends VBox {
 
     private final TableView<Venta> tabla = new TableView<>();
 
+    // por ahora no hay login, asi que el resumen se muestra siempre
     public VentaView(ControladorAerolinea controlador){
+        this(controlador, true);
+    }
+
+    // el resumen diario es solo para el Gerente: cuando exista el login, la ventana principal pasa el rol aqui
+    public VentaView(ControladorAerolinea controlador, boolean esGerente){
         this.controlador = controlador;
+        this.esGerente = esGerente;
         construirUI();
         conectarEventos();
         actualizarTabla();
@@ -51,6 +61,12 @@ public class VentaView extends VBox {
         consulta.add(new Label("Fecha"), 0, 0);
         consulta.add(txtFechaConsulta, 0, 1);
         consulta.add(btnConsultar, 1, 1);
+        consulta.add(btnResumen, 2, 1);
+
+        btnResumen.setVisible(esGerente);
+        btnResumen.setManaged(esGerente);
+        lblResumen.setVisible(esGerente);
+        lblResumen.setManaged(esGerente);
 
         Label tituloTabla = new Label("Registro de ventas");
         tituloTabla.setFont(Font.font(null, FontWeight.BOLD, 16));
@@ -83,7 +99,8 @@ public class VentaView extends VBox {
         cbServicio.getItems().addAll("Pasaje", "Encomienda");
 
         cbMedioPago.setPromptText("Seleccione");
-        cbMedioPago.getItems().addAll("Sin especificar", "Efectivo", "Débito", "Crédito", "Transferencia");
+        cbMedioPago.getItems().add("Sin especificar");
+        cbMedioPago.getItems().addAll(ControladorAerolinea.MEDIOS_PAGO);
 
         GridPane datos = new GridPane();
         datos.setHgap(20);
@@ -97,12 +114,13 @@ public class VentaView extends VBox {
 
         HBox botones = new HBox(12, btnRegistrar, btnModificar, btnEliminar, btnLimpiar);
 
-        getChildren().addAll(tituloConsulta, consulta, new Separator(), tituloTabla, tabla,
+        getChildren().addAll(tituloConsulta, consulta, lblResumen, new Separator(), tituloTabla, tabla,
                 new Separator(), tituloDatos, datos, botones);
     }
 
     private void conectarEventos(){
         btnConsultar.setOnAction(e -> consultar());
+        btnResumen.setOnAction(e -> mostrarResumen());
         btnRegistrar.setOnAction(e -> registrarVenta());
         btnModificar.setOnAction(e -> modificarMedioPago());
         btnEliminar.setOnAction(e -> eliminarVenta());
@@ -137,6 +155,22 @@ public class VentaView extends VBox {
             return;
         }
         tabla.setItems(FXCollections.observableArrayList(controlador.ventasPorFecha(fecha)));
+    }
+
+    // resumen de la fecha escrita (si esta vacia, el de hoy): cantidad y total por servicio
+    private void mostrarResumen(){
+        String fecha = txtFechaConsulta.getText().trim();
+        if (fecha.isEmpty()){
+            fecha = java.time.LocalDate.now().toString();
+        } else if (!controlador.fechaValida(fecha)){
+            aviso("La fecha debe tener el formato aaaa-mm-dd.");
+            return;
+        }
+
+        ResumenDiario r = controlador.resumenDiario(fecha);
+        lblResumen.setText("Resumen del " + r.getFecha() + ":  " + r.getCantidadVentas() + " ventas, total $" + r.getTotal()
+                + "   |   Pasajes: " + r.getCantidadPasajes() + " ($" + r.getTotalPasajes() + ")"
+                + "   |   Encomiendas: " + r.getCantidadEncomiendas() + " ($" + r.getTotalEncomiendas() + ")");
     }
 
     private void registrarVenta(){
@@ -215,6 +249,7 @@ public class VentaView extends VBox {
         cbMedioPago.setValue(null);
         txtMonto.clear();
         txtFechaConsulta.clear();
+        lblResumen.setText("");
         cbServicio.setDisable(false);
         txtMonto.setDisable(false);
         actualizarTabla();

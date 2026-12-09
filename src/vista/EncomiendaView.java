@@ -17,6 +17,7 @@ public class EncomiendaView extends VBox {
 
     private final ComboBox<Cliente> cbCliente = new ComboBox<>();
     private final ComboBox<Vuelo> cbVuelo = new ComboBox<>();
+    private final ComboBox<String> cbMedioPago = new ComboBox<>();
     private final TextField txtPeso = new TextField();
     private final TextField txtPrecioFinal = new TextField();
     private final TextField txtDescuento = new TextField();
@@ -59,6 +60,9 @@ public class EncomiendaView extends VBox {
             @Override public Vuelo fromString(String s){ return null; }
         });
 
+        cbMedioPago.setPromptText("Seleccione");
+        cbMedioPago.setItems(FXCollections.observableArrayList(ControladorAerolinea.MEDIOS_PAGO));
+
         txtPeso.setPrefWidth(100);
         txtPeso.setMaxWidth(100);
 
@@ -81,6 +85,8 @@ public class EncomiendaView extends VBox {
         datos.add(cbVuelo, 1, 1);
         datos.add(new Label("Peso (kg)"), 0, 2);
         datos.add(txtPeso, 0, 3);
+        datos.add(new Label("Medio de pago"), 1, 2);
+        datos.add(cbMedioPago, 1, 3);
 
         Label tituloPrecio = new Label("Precio y entrega");
         tituloPrecio.setFont(Font.font(null, FontWeight.BOLD, 16));
@@ -170,6 +176,9 @@ public class EncomiendaView extends VBox {
         // al modificar solo se puede cambiar el peso, el cliente y el vuelo quedan fijos
         cbCliente.setDisable(true);
         cbVuelo.setDisable(true);
+        // el medio de pago solo se elige al registrar el envio
+        cbMedioPago.setValue(null);
+        cbMedioPago.setDisable(true);
     }
 
     private boolean pesoValido(){
@@ -213,18 +222,21 @@ public class EncomiendaView extends VBox {
             return;
         }
         if (!validarDatos()) return;
+        if (cbMedioPago.getValue() == null){ aviso("Seleccione un medio de pago."); return; }
 
         Cliente cliente = cbCliente.getValue();
         Vuelo vuelo = cbVuelo.getValue();
+        String medioPago = cbMedioPago.getValue();
         double peso = Double.parseDouble(txtPeso.getText().trim());
 
         Alert conf = new Alert(Alert.AlertType.CONFIRMATION);
         conf.setTitle("Confirmar encomienda");
         conf.setHeaderText("Envío a " + vuelo.getDestino().getNombre() + ", " + peso + " kg");
-        conf.setContentText("Total a pagar: " + txtPrecioFinal.getText() + "\n¿Confirma el envío?");
+        conf.setContentText("Total a pagar: " + txtPrecioFinal.getText() + " (" + medioPago + ")"
+                + "\n¿Confirma el envío?");
         if (conf.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
 
-        Encomienda encomienda = controlador.enviarEncomienda(cliente, vuelo, peso);
+        Encomienda encomienda = controlador.enviarEncomienda(cliente, vuelo, peso, medioPago);
         if (encomienda == null){
             aviso("El vuelo no tiene capacidad para ese peso. Disponible: " + vuelo.cargaDisponible() + " kg.");
             return;
@@ -287,6 +299,8 @@ public class EncomiendaView extends VBox {
         txtPeso.clear();
         cbCliente.setDisable(false);
         cbVuelo.setDisable(false);
+        cbMedioPago.setValue(null);
+        cbMedioPago.setDisable(false);
         invalidarCalculo();
     }
 
