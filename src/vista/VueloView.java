@@ -71,11 +71,11 @@ public class VueloView extends VBox {
 
         TableColumn<Vuelo, String> colAvion = new TableColumn<>("Avión");
         colAvion.setCellValueFactory(fila -> new SimpleStringProperty(fila.getValue().getAvion().getModelo()));
-        colAvion.setPrefWidth(140);
+        colAvion.setPrefWidth(120);
 
         TableColumn<Vuelo, String> colDestino = new TableColumn<>("Destino");
         colDestino.setCellValueFactory(fila -> new SimpleStringProperty(fila.getValue().getDestino().getNombre()));
-        colDestino.setPrefWidth(110);
+        colDestino.setPrefWidth(100);
 
         TableColumn<Vuelo, String> colExtra = new TableColumn<>("Extraordinario");
         colExtra.setCellValueFactory(fila -> new SimpleStringProperty(fila.getValue().esExtraordinario() ? "Sí" : "No"));
@@ -87,11 +87,23 @@ public class VueloView extends VBox {
                 String.valueOf(fila.getValue().getAsientos().size() - fila.getValue().asientosDisponibles())));
         colOcupados.setPrefWidth(110);
 
+        TableColumn<Vuelo, String> colLibres = new TableColumn<>("Asientos libres");
+        colLibres.setCellValueFactory(fila -> new SimpleStringProperty(
+                String.valueOf(fila.getValue().asientosDisponibles())));
+        colLibres.setPrefWidth(100);
+
         TableColumn<Vuelo, String> colCarga = new TableColumn<>("Carga actual (kg)");
         colCarga.setCellValueFactory(fila -> new SimpleStringProperty(String.valueOf(fila.getValue().getCargaActualKg())));
-        colCarga.setPrefWidth(100);
+        colCarga.setPrefWidth(110);
 
-        tabla.getColumns().addAll(colFecha, colHora, colAvion, colDestino, colExtra, colOcupados, colCarga);
+        TableColumn<Vuelo, String> colCargaLibre = new TableColumn<>("Carga libre (kg)");
+        colCargaLibre.setCellValueFactory(fila -> new SimpleStringProperty(
+                String.valueOf(fila.getValue().cargaDisponible())));
+        colCargaLibre.setPrefWidth(110);
+
+        tabla.getColumns().addAll(java.util.Arrays.asList(
+            colFecha, colHora, colAvion, colDestino, colExtra,
+            colOcupados, colLibres, colCarga, colCargaLibre));
         VBox.setVgrow(tabla, Priority.ALWAYS);
 
         HBox botones = new HBox(12, btnNuevo, btnModificar, btnEliminar);
@@ -120,6 +132,7 @@ public class VueloView extends VBox {
 
         // el filtro ya lo hace con buscarVuelo
         tabla.setItems(FXCollections.observableArrayList(controlador.buscarVuelos(destino, fecha)));
+        tabla.refresh();
     }
 
     // deja los filtros vacios y muestra todos los vuelos
@@ -127,6 +140,7 @@ public class VueloView extends VBox {
         cbDestino.getSelectionModel().clearSelection();
         txtFecha.clear();
         tabla.setItems(FXCollections.observableArrayList(controlador.getVuelos()));
+        tabla.refresh();
     }
 
     // abre una ventana nueva con el formulario si vuelo es null crea uno nuevo

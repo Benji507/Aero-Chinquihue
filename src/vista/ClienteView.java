@@ -78,7 +78,10 @@ public class ClienteView extends VBox {
         colVuelos.setCellValueFactory(new PropertyValueFactory<>("vuelosRealizados"));
         colVuelos.setPrefWidth(150);
 
-        tabla.getColumns().addAll(colNombre, colRut, colTelefono, colVuelos);
+        tabla.getColumns().add(colNombre);
+        tabla.getColumns().add(colRut);
+        tabla.getColumns().add(colTelefono);
+        tabla.getColumns().add(colVuelos);
 
         getChildren().addAll(titulo, datos, botones, new Separator(), tituloTabla, tabla);
     }
