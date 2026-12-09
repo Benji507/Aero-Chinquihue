@@ -32,12 +32,9 @@ public class VentaView extends VBox {
 
     private final TableView<Venta> tabla = new TableView<>();
 
-    // por ahora no hay login, asi que el resumen se muestra siempre
     public VentaView(ControladorAerolinea controlador){
         this(controlador, true);
     }
-
-    // el resumen diario es solo para el Gerente: cuando exista el login, la ventana principal pasa el rol aqui
     public VentaView(ControladorAerolinea controlador, boolean esGerente){
         this.controlador = controlador;
         this.esGerente = esGerente;
