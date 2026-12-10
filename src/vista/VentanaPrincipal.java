@@ -50,7 +50,7 @@ public class VentanaPrincipal extends BorderPane {
         btnPasajes.setMaxWidth(Double.MAX_VALUE);
         btnEncomiendas.setMaxWidth(Double.MAX_VALUE);
         btnVuelos.setMaxWidth(Double.MAX_VALUE);
-        btnDestinos.setMaxwidth(Double.MAX_VALUE);
+        btnDestinos.setMaxWidth(Double.MAX_VALUE);
         btnAviones.setMaxWidth(Double.MAX_VALUE);
         btnClientes.setMaxWidth(Double.MAX_VALUE);
         btnVentas.setMaxWidth(Double.MAX_VALUE);
