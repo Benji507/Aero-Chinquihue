@@ -6,6 +6,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import persistencia.Persistencia;
 import java.nio.file.Path;
+import persistencia.PersistenciaFlota;
 
 public class Main extends Application {
 
@@ -14,8 +15,9 @@ public class Main extends Application {
         ControladorAerolinea controlador = new ControladorAerolinea();
         controlador.poblarDatos();
 
-        // los archivos se guardan en la carpeta "datos"
-        // cargar va despues de poblarDatos si hay vuelos guardados reemplazan a los iniciales
+        // primero se cargan los destinos y aviones y despues los vuelos, porque los vuelos los usan
+        PersistenciaFlota flota = new PersistenciaFlota(Path.of("datos"));
+        flota.cargar(controlador);
         Persistencia persistencia = new Persistencia(Path.of("datos"));
         persistencia.cargar(controlador);
 
@@ -23,10 +25,10 @@ public class Main extends Application {
         stage.setScene(new Scene(new VentanaPrincipal(controlador, stage), 1000, 700));
         stage.setTitle("AeroChinquihue");
 
-        // uso setOnHidden y no setOnCloseRequest porque el boton Cerrar Sesion llama a stage.close()
-        // y close() no pasa por CloseRequest, asi guarda con la X y con el boton
-        stage.setOnHidden(e -> persistencia.guardar(controlador));
-        stage.show();
+                stage.setOnHidden(e -> {
+            flota.guardar(controlador);
+            persistencia.guardar(controlador);
+        });
     }
 
     public static void main(String[] args){

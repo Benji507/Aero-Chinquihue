@@ -6,6 +6,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
+import java.time.LocalDate;
 import clases.*;
 import controlador.ControladorAerolinea;
 
@@ -89,7 +90,7 @@ public class VueloFormulario extends VBox {
         chkExtraordinario.setDisable(true);
     }
 
-    private void guardar(){
+        private void guardar(){
         String fecha = txtFecha.getText().trim();
         String hora = txtHora.getText().trim();
 
@@ -114,9 +115,28 @@ public class VueloFormulario extends VBox {
                 aviso("Seleccione un destino.");
                 return;
             }
+            // no se crean vuelos en fechas que ya pasaron
+            if (LocalDate.parse(fecha).isBefore(LocalDate.now())){
+                aviso("La fecha no puede ser anterior a hoy.");
+                return;
+            }
+            // no puede haber dos vuelos al mismo destino en la misma fecha y hora
+            if (controlador.existeVuelo(fecha, hora, destino, null)){
+                aviso("Ya existe un vuelo a ese destino en esa fecha y hora.");
+                return;
+            }
             controlador.registrarVuelo(fecha, hora, avion, destino, chkExtraordinario.isSelected());
             mensaje = "Vuelo registrado.";
         } else {
+            // la encomienda guarda la fecha del vuelo cuando se crea, por eso no se cambia la fecha si ya tiene
+            if (!fecha.equals(vuelo.getFecha()) && controlador.vueloTieneEncomiendas(vuelo)){
+                aviso("Este vuelo tiene encomiendas, solo se puede cambiar la hora.");
+                return;
+            }
+            if (controlador.existeVuelo(fecha, hora, vuelo.getDestino(), vuelo)){
+                aviso("Ya existe un vuelo a ese destino en esa fecha y hora.");
+                return;
+            }
             vuelo.setFecha(fecha);
             vuelo.setHora(hora);
             mensaje = "Vuelo modificado.";

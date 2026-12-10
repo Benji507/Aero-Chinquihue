@@ -259,6 +259,89 @@ public class ControladorAerolinea{
         ventas.remove(venta);
     }
 
+        // busca un destino por su nombre si no esta devuelve null
+    public Destino buscarDestino(String nombre){
+        for (Destino d : destinos){
+            if (d.getNombre().equalsIgnoreCase(nombre)){
+                return d;
+            }
+        }
+        return null;
+    }
+
+    public Destino registrarDestino(String nombre, int precioPasaje, int precioKgEncomienda){
+        Destino destino = new Destino(nombre, precioPasaje, precioKgEncomienda);
+        destinos.add(destino);
+        return destino;
+    }
+
+    // si hay vuelos que van a ese destino no se elimina y devuelve false
+    public boolean eliminarDestino(Destino destino){
+        for (Vuelo v : vuelos){
+            if (v.getDestino() == destino){
+                return false;
+            }
+        }
+        destinos.remove(destino);
+        return true;
+    }
+
+    // busca un avion por su modelo si no esta devuelve null
+    public Avion buscarAvion(String modelo){
+        for (Avion a : aviones){
+            if (a.getModelo().equalsIgnoreCase(modelo)){
+                return a;
+            }
+        }
+        return null;
+    }
+
+    public Avion registrarAvion(String modelo, int capacidadPasajeros, int pesoMaximo){
+        Avion avion = new Avion(modelo, capacidadPasajeros, pesoMaximo);
+        aviones.add(avion);
+        return avion;
+    }
+
+    // dice si hay algun vuelo que use ese avion
+    public boolean avionEnUso(Avion avion){
+        for (Vuelo v : vuelos){
+            if (v.getAvion() == avion){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // si hay vuelos que usan el avion no se elimina y devuelve false
+    public boolean eliminarAvion(Avion avion){
+        if (avionEnUso(avion)){
+            return false;
+        }
+        aviones.remove(avion);
+        return true;
+    }
+
+    // dice si ya existe un vuelo al mismo destino, en la misma fecha y hora
+    public boolean existeVuelo(String fecha, String hora, Destino destino, Vuelo ignorar){
+        for (Vuelo v : vuelos){
+            if (v != ignorar && v.getDestino() == destino
+                    && v.getFecha().equals(fecha) && v.getHora().equals(hora)){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // dice si el vuelo tiene encomiendas, la encomienda guarda la fecha del vuelo cuando se crea
+    public boolean vueloTieneEncomiendas(Vuelo vuelo){
+        for (Encomienda e : encomiendas){
+            if (e.getVuelo() == vuelo){
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean fechaValida(String fecha){
         try{
             LocalDate.parse(fecha);

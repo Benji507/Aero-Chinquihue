@@ -22,6 +22,8 @@ public class VentanaPrincipal extends BorderPane {
     private final Button btnPasajes = new Button("Pasajes");
     private final Button btnEncomiendas = new Button("Encomiendas");
     private final Button btnVuelos = new Button("Vuelos");
+    private final Button btnDestinos = new Button("Destinos");
+    private final Button btnAviones = new Button("Aviones");
     private final Button btnClientes = new Button("Clientes");
     private final Button btnVentas = new Button("Ventas");
     private final Button btnCerrar = new Button("Cerrar Sesión");
@@ -48,11 +50,13 @@ public class VentanaPrincipal extends BorderPane {
         btnPasajes.setMaxWidth(Double.MAX_VALUE);
         btnEncomiendas.setMaxWidth(Double.MAX_VALUE);
         btnVuelos.setMaxWidth(Double.MAX_VALUE);
+        btnDestinos.setMaxwidth(Double.MAX_VALUE);
+        btnAviones.setMaxWidth(Double.MAX_VALUE);
         btnClientes.setMaxWidth(Double.MAX_VALUE);
         btnVentas.setMaxWidth(Double.MAX_VALUE);
         btnCerrar.setMaxWidth(Double.MAX_VALUE);
 
-        VBox opciones = new VBox(10, nombre, btnInicio, btnPasajes, btnEncomiendas, btnVuelos, btnClientes, btnVentas);
+        VBox opciones = new VBox(10, nombre, btnInicio, btnPasajes, btnEncomiendas, btnVuelos, btnDestinos, btnAviones, btnClientes, btnVentas);
 
         BorderPane menu = new BorderPane();
         menu.setTop(opciones);
@@ -68,6 +72,8 @@ public class VentanaPrincipal extends BorderPane {
         btnEncomiendas.setOnAction(e -> mostrarEncomiendas());
         btnVuelos.setOnAction(e -> mostrarVuelos());
         btnClientes.setOnAction(e -> mostrarClientes());
+        btnDestinos.setOnAction(e -> mostrarDestinos());
+        btnAviones.setOnAction(e -> mostrarAviones());
         btnVentas.setOnAction(e -> mostrarVentas());
         // cerrar sesion por ahora solo cierra la ventana, no hay login
         btnCerrar.setOnAction(e -> stage.close());
@@ -95,6 +101,18 @@ public class VentanaPrincipal extends BorderPane {
         lblTitulo.setText("Vuelos");
         lblSubtitulo.setText("Consulta de vuelos");
         setCenter(new VueloView(controlador));
+    }
+
+        private void mostrarDestinos(){
+        lblTitulo.setText("Destinos");
+        lblSubtitulo.setText("Registro de destinos y precios");
+        setCenter(new DestinoView(controlador));
+    }
+
+    private void mostrarAviones(){
+        lblTitulo.setText("Aviones");
+        lblSubtitulo.setText("Registro de aviones");
+        setCenter(new AvionView(controlador));
     }
 
     private void mostrarVentas(){
