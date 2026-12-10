@@ -29,6 +29,7 @@ public class Main extends Application {
             flota.guardar(controlador);
             persistencia.guardar(controlador);
         });
+        stage.show();
     }
 
     public static void main(String[] args){
