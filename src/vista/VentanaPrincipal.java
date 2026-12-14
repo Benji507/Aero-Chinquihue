@@ -64,6 +64,7 @@ public class VentanaPrincipal extends BorderPane {
         btnCerrar.setMaxWidth(Double.MAX_VALUE);
         btnEmergencia.setMaxWidth(Double.MAX_VALUE);
 
+<<<<<<< HEAD
         // solo el gerente activa la emergencia y administra destinos (precios) y aviones
         boolean gerente = controlador.esGerente();
         btnEmergencia.setDisable(!gerente);
@@ -73,6 +74,8 @@ public class VentanaPrincipal extends BorderPane {
         btnAviones.setManaged(gerente);
         actualizarEmergencia();
 
+=======
+>>>>>>> e2c0aab6b33ac9a4b71df00b8e23d9fa37538a9c
         VBox opciones = new VBox(10, nombre, btnInicio, btnPasajes, btnEncomiendas, btnVuelos, btnDestinos, btnAviones, btnClientes, btnVentas);
 
         BorderPane menu = new BorderPane();
@@ -146,13 +149,21 @@ public class VentanaPrincipal extends BorderPane {
         private void mostrarDestinos(){
         lblTitulo.setText("Destinos");
         lblSubtitulo.setText("Registro de destinos y precios");
+<<<<<<< HEAD
         setCenter(new VBox(new Label("Gestión de destinos no disponible")));
+=======
+        setCenter(new DestinoView(controlador));
+>>>>>>> e2c0aab6b33ac9a4b71df00b8e23d9fa37538a9c
     }
 
     private void mostrarAviones(){
         lblTitulo.setText("Aviones");
         lblSubtitulo.setText("Registro de aviones");
+<<<<<<< HEAD
         setCenter(new VBox(new Label("Gestión de aviones no disponible")));
+=======
+        setCenter(new AvionView(controlador));
+>>>>>>> e2c0aab6b33ac9a4b71df00b8e23d9fa37538a9c
     }
 
     private void mostrarVentas(){

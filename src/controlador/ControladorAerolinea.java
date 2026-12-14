@@ -80,13 +80,13 @@ public class ControladorAerolinea{
         clientes.add(new Cliente("Goku", "10.111.222-3", "+56911112222"));
         clientes.add(new Cliente("Vegeta", "20.333.444-5", "+56933334444", 11));
 
-        // usuarios del sistema para el login (usuario / clave)
+        // usuarios del sistema para el login
         usuarios.add(new Asistente("Tony Stark", "12.444.333-1", "asistente", "123"));
         usuarios.add(new Gerente("Elon Musk", "13.565.213-2", "gerente", "1234"));
     }
 
 
-    // devuelve true si el usuario y la clave coinciden con algun usuario, y lo deja como usuario actual
+    // devuelve true si el usuario y la clave coinciden con algun usuario y lo deja como usuario actual
     public boolean iniciarSesion(String usuario, String clave){
         for (Usuario u : usuarios){
             if (u.credencialesValidas(usuario, clave)){
@@ -109,7 +109,7 @@ public class ControladorAerolinea{
         return usuarioActual instanceof Gerente;
     }
 
-    // solo el gerente puede activar o desactivar el estado de emergencia, devuelve false si no puede
+    // solo el gerente puede activar o desactivar el estado de emergencia devuelve false si no puede
     public boolean cambiarEstadoEmergencia(boolean activo){
         if (!esGerente()){
             return false;
@@ -131,12 +131,12 @@ public class ControladorAerolinea{
         return resultado;
     }
 
-    // reserva un asiento con el descuento que corresponde al cliente (frecuente o ninguno)
+    // reserva un asiento con el descuento que corresponde al cliente
     public Pasaje reservarPasaje(Cliente cliente, Vuelo vuelo, int numeroAsiento){
         return reservarPasaje(cliente, vuelo, numeroAsiento, elegirDescuento(cliente, false, 0));
     }
 
-    // reserva un asiento con el descuento indicado, devuelve null si el asiento no existe o ya esta ocupado.
+    // reserva un asiento con el descuento indicado, devuelve null si el asiento no existe o ya esta ocupado
     public Pasaje reservarPasaje(Cliente cliente, Vuelo vuelo, int numeroAsiento, Descuento descuento){
         Asiento asiento = vuelo.buscarAsiento(numeroAsiento);
         if (asiento == null || asiento.estaOcupado()){
@@ -149,14 +149,14 @@ public class ControladorAerolinea{
             return null;
         }
         pasajes.add(pasaje);
-        cliente.incrementarVuelos();   // se cuenta aqui, no en la vista
+        cliente.incrementarVuelos();  
         registrarVenta("Pasaje", "Sin especificar", pasaje.getPrecioFinal());
         return pasaje;
     }
 
-    // elige el descuento de un pasaje. Prioridad: descuento especial del gerente, emergencia, frecuente, ninguno
-    // - porcentajeEspecial solo cuenta si hay un gerente con sesion iniciada y es mayor que 0
-    // - personalEmergencia solo cuenta si el estado de emergencia esta activo
+    //elige el descuento de un pasaje
+    //porcentajeEspecial solo cuenta si hay un gerente con sesion iniciada y es mayor que 0
+    //personalEmergencia solo cuenta si el estado de emergencia esta activo
     public Descuento elegirDescuento(Cliente cliente, boolean personalEmergencia, double porcentajeEspecial){
         if (porcentajeEspecial > 0 && esGerente()){
             return ((Gerente) usuarioActual).aplicarDescuentoEspecial(porcentajeEspecial);
@@ -299,7 +299,7 @@ public class ControladorAerolinea{
         return resultado;
     }
 
-    // cantidad de ventas y total del dia, separado por pasajes y encomiendas
+    // cantidad de ventas y total del dia separado por pasajes y encomiendas
     public ResumenDiario resumenDiario(String fecha){
         int cantPasajes = 0, totalPasajes = 0, cantEncomiendas = 0, totalEncomiendas = 0;
         for (Venta v : ventasPorFecha(fecha)){
@@ -380,7 +380,7 @@ public class ControladorAerolinea{
         return true;
     }
 
-    // dice si ya existe un vuelo al mismo destino, en la misma fecha y hora
+    // dice si ya existe un vuelo al mismo destino en la misma fecha y hora
     public boolean existeVuelo(String fecha, String hora, Destino destino, Vuelo ignorar){
         for (Vuelo v : vuelos){
             if (v != ignorar && v.getDestino() == destino
@@ -391,7 +391,7 @@ public class ControladorAerolinea{
         return false;
     }
 
-    // dice si el vuelo tiene encomiendas, la encomienda guarda la fecha del vuelo cuando se crea
+    // dice si el vuelo tiene encomiendas la encomienda guarda la fecha del vuelo cuando se crea
     public boolean vueloTieneEncomiendas(Vuelo vuelo){
         for (Encomienda e : encomiendas){
             if (e.getVuelo() == vuelo){
@@ -410,7 +410,6 @@ public class ControladorAerolinea{
         }
     }
 
-    // revisa que la hora venga como hh:mm
     public boolean horaValida(String hora){
         try{
             LocalTime.parse(hora);

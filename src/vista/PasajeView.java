@@ -106,7 +106,7 @@ public class PasajeView extends VBox {
         chkEmergencia.setDisable(!controlador.isEstadoEmergencia());
         datos.add(chkEmergencia, 1, 3);
 
-        // El descuento especial (hasta 100%) solo aparece si inicio sesion el gerente
+        // El descuento especial solo aparece si inicio sesion el gerente
         if (controlador.esGerente()){
             txtDescEspecial.setPromptText("0 a 100");
             txtDescEspecial.setPrefWidth(100);
@@ -226,7 +226,7 @@ public class PasajeView extends VBox {
         return asiento;
     }
 
-    // Arma el descuento segun lo marcado en el formulario, devuelve null si el descuento especial no es valido
+    // Arma el descuento segun lo marcado en el formulario
     private Descuento descuentoElegido(Cliente cliente){
         double porcentaje = 0;
         String texto = txtDescEspecial.getText().trim();
