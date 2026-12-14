@@ -1,4 +1,4 @@
-2026-12-09|09:00|CESSNA 310|Cochamó|false|0.0|
+2026-12-09|09:00|CESSNA 310|Cochamó|false|0.0|1,3
 2026-12-09|09:00|CESSNA 310|Puelo Bajo|false|0.0|
 2026-12-09|09:00|CESSNA 310|Contao|false|0.0|
 2026-12-09|09:00|CESSNA 208 CARAVAN|Rio Negro|false|0.0|

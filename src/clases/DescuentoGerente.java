@@ -5,7 +5,7 @@ public class DescuentoGerente implements Descuento{
     private double porcentaje; // A diferencia de los otros este porcentaje lo elige el gerente
 
     public DescuentoGerente(double porcentaje){
-        if (porcentaje >= 0 || porcentaje <= 100){
+        if (porcentaje >= 0 && porcentaje <= 100){
               // Solo acepta un porcentaje entre 0 y 100
             this.porcentaje = porcentaje;
        } else{

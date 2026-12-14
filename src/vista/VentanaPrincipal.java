@@ -12,23 +12,28 @@ import controlador.ControladorAerolinea;
 public class VentanaPrincipal extends BorderPane {
 
     private final ControladorAerolinea controlador;
-    private final Stage stage;
+    private final Runnable alCerrarSesion;   // vuelve al login
 
     // estos dos cambian segun la seccion en la que estoy
     private final Label lblTitulo = new Label();
     private final Label lblSubtitulo = new Label();
+    private final Label lblSesion = new Label();
+    private final Label lblEmergencia = new Label("ESTADO DE EMERGENCIA ACTIVO");
 
     private final Button btnInicio = new Button("Inicio");
     private final Button btnPasajes = new Button("Pasajes");
     private final Button btnEncomiendas = new Button("Encomiendas");
     private final Button btnVuelos = new Button("Vuelos");
+    private final Button btnDestinos = new Button("Destinos");
+    private final Button btnAviones = new Button("Aviones");
     private final Button btnClientes = new Button("Clientes");
     private final Button btnVentas = new Button("Ventas");
     private final Button btnCerrar = new Button("Cerrar Sesión");
+    private final ToggleButton btnEmergencia = new ToggleButton("Emergencia: apagada");
 
-    public VentanaPrincipal(ControladorAerolinea controlador, Stage stage){
+    public VentanaPrincipal(ControladorAerolinea controlador, Stage stage, Runnable alCerrarSesion){
         this.controlador = controlador;
-        this.stage = stage;
+        this.alCerrarSesion = alCerrarSesion;
         construirUI();
         conectarEventos();
         mostrarInicio();
@@ -36,7 +41,11 @@ public class VentanaPrincipal extends BorderPane {
 
     private void construirUI(){
         lblTitulo.setFont(Font.font(null, FontWeight.BOLD, 22));
-        VBox cabecera = new VBox(5, lblTitulo, lblSubtitulo);
+        // quien inicio sesion y su rol
+        lblSesion.setText("Sesión: " + controlador.getUsuarioActual().getNombre()
+                + " (" + (controlador.esGerente() ? "Gerente" : "Asistente") + ")");
+        lblEmergencia.setStyle("-fx-text-fill: #b00020; -fx-font-weight: bold;");
+        VBox cabecera = new VBox(5, lblTitulo, lblSubtitulo, lblSesion, lblEmergencia);
         cabecera.setPadding(new Insets(16));
         setTop(cabecera);
 
@@ -48,15 +57,27 @@ public class VentanaPrincipal extends BorderPane {
         btnPasajes.setMaxWidth(Double.MAX_VALUE);
         btnEncomiendas.setMaxWidth(Double.MAX_VALUE);
         btnVuelos.setMaxWidth(Double.MAX_VALUE);
+        btnDestinos.setMaxWidth(Double.MAX_VALUE);
+        btnAviones.setMaxWidth(Double.MAX_VALUE);
         btnClientes.setMaxWidth(Double.MAX_VALUE);
         btnVentas.setMaxWidth(Double.MAX_VALUE);
         btnCerrar.setMaxWidth(Double.MAX_VALUE);
+        btnEmergencia.setMaxWidth(Double.MAX_VALUE);
 
-        VBox opciones = new VBox(10, nombre, btnInicio, btnPasajes, btnEncomiendas, btnVuelos, btnClientes, btnVentas);
+        // solo el gerente activa la emergencia y administra destinos (precios) y aviones
+        boolean gerente = controlador.esGerente();
+        btnEmergencia.setDisable(!gerente);
+        btnDestinos.setVisible(gerente);
+        btnDestinos.setManaged(gerente);
+        btnAviones.setVisible(gerente);
+        btnAviones.setManaged(gerente);
+        actualizarEmergencia();
+
+        VBox opciones = new VBox(10, nombre, btnInicio, btnPasajes, btnEncomiendas, btnVuelos, btnDestinos, btnAviones, btnClientes, btnVentas);
 
         BorderPane menu = new BorderPane();
         menu.setTop(opciones);
-        menu.setBottom(btnCerrar);
+        menu.setBottom(new VBox(10, btnEmergencia, btnCerrar));
         menu.setPadding(new Insets(16));
         menu.setPrefWidth(170);
         setLeft(menu);
@@ -68,9 +89,34 @@ public class VentanaPrincipal extends BorderPane {
         btnEncomiendas.setOnAction(e -> mostrarEncomiendas());
         btnVuelos.setOnAction(e -> mostrarVuelos());
         btnClientes.setOnAction(e -> mostrarClientes());
+        btnDestinos.setOnAction(e -> mostrarDestinos());
+        btnAviones.setOnAction(e -> mostrarAviones());
         btnVentas.setOnAction(e -> mostrarVentas());
-        // cerrar sesion por ahora solo cierra la ventana, no hay login
-        btnCerrar.setOnAction(e -> stage.close());
+        // cerrar sesion vuelve a la pantalla de login
+        btnCerrar.setOnAction(e -> alCerrarSesion.run());
+        btnEmergencia.setOnAction(e -> cambiarEmergencia());
+    }
+
+    // el gerente activa o desactiva el estado de emergencia desde el menu
+    private void cambiarEmergencia(){
+        if (!controlador.cambiarEstadoEmergencia(btnEmergencia.isSelected())){
+            btnEmergencia.setSelected(controlador.isEstadoEmergencia());   // no tiene permiso
+            return;
+        }
+        actualizarEmergencia();
+        // si esta abierta la pantalla de pasajes se vuelve a armar para habilitar o bloquear la casilla de emergencia
+        if (getCenter() instanceof PasajeView){
+            mostrarPasajes();
+        }
+    }
+
+    // deja el boton y el aviso del encabezado segun el estado de emergencia del controlador
+    private void actualizarEmergencia(){
+        boolean activo = controlador.isEstadoEmergencia();
+        btnEmergencia.setSelected(activo);
+        btnEmergencia.setText(activo ? "Emergencia: ACTIVA" : "Emergencia: apagada");
+        lblEmergencia.setVisible(activo);
+        lblEmergencia.setManaged(activo);
     }
 
     private void mostrarInicio(){
@@ -97,10 +143,22 @@ public class VentanaPrincipal extends BorderPane {
         setCenter(new VueloView(controlador));
     }
 
+        private void mostrarDestinos(){
+        lblTitulo.setText("Destinos");
+        lblSubtitulo.setText("Registro de destinos y precios");
+        setCenter(new VBox(new Label("Gestión de destinos no disponible")));
+    }
+
+    private void mostrarAviones(){
+        lblTitulo.setText("Aviones");
+        lblSubtitulo.setText("Registro de aviones");
+        setCenter(new VBox(new Label("Gestión de aviones no disponible")));
+    }
+
     private void mostrarVentas(){
         lblTitulo.setText("Ventas");
         lblSubtitulo.setText("Registro de ventas");
-        setCenter(new VentaView(controlador));
+        setCenter(new VentaView(controlador, controlador.esGerente()));   // el resumen diario es solo del gerente
     }
 
     private void mostrarClientes(){

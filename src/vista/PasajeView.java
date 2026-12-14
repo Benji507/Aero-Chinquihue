@@ -25,6 +25,8 @@ public class PasajeView extends VBox {
     private final TextField txtAsiento = new TextField();           // numero de asiento
     private final TextField txtPrecioFinal = new TextField();       // resultado del cálculo
     private final TextField txtDescuento = new TextField();         // descuento aplicado
+    private final CheckBox chkEmergencia = new CheckBox("Personal de emergencias (pasaje liberado)");
+    private final TextField txtDescEspecial = new TextField();      // descuento especial en %, solo el gerente
 
     // Botones 
     private final Button btnCalcular = new Button("Calcular precio");
@@ -100,6 +102,19 @@ public class PasajeView extends VBox {
         datos.add(new Label("Asiento"), 0, 2);
         datos.add(txtAsiento, 0, 3);
 
+        // El pasaje liberado solo se puede marcar cuando el gerente activo el estado de emergencia
+        chkEmergencia.setDisable(!controlador.isEstadoEmergencia());
+        datos.add(chkEmergencia, 1, 3);
+
+        // El descuento especial (hasta 100%) solo aparece si inicio sesion el gerente
+        if (controlador.esGerente()){
+            txtDescEspecial.setPromptText("0 a 100");
+            txtDescEspecial.setPrefWidth(100);
+            txtDescEspecial.setMaxWidth(100);
+            datos.add(new Label("Descuento especial (%)"), 0, 4);
+            datos.add(txtDescEspecial, 0, 5);
+        }
+
         // Precio y descuento
         Label tituloPrecio = new Label("Precio");
         tituloPrecio.setFont(Font.font(null, FontWeight.BOLD, 16));
@@ -160,6 +175,8 @@ public class PasajeView extends VBox {
         cbCliente.valueProperty().addListener((o, a, b) -> invalidarCalculo());
         cbVuelo.valueProperty().addListener((o, a, b) -> invalidarCalculo());
         txtAsiento.textProperty().addListener((o, a, b) -> invalidarCalculo());
+        chkEmergencia.selectedProperty().addListener((o, a, b) -> invalidarCalculo());
+        txtDescEspecial.textProperty().addListener((o, a, b) -> invalidarCalculo());
 
         // Acciones de los botones
         btnCalcular.setOnAction(e -> calcularPrecio());
@@ -209,6 +226,25 @@ public class PasajeView extends VBox {
         return asiento;
     }
 
+    // Arma el descuento segun lo marcado en el formulario, devuelve null si el descuento especial no es valido
+    private Descuento descuentoElegido(Cliente cliente){
+        double porcentaje = 0;
+        String texto = txtDescEspecial.getText().trim();
+        if (!texto.isEmpty()){
+            try {
+                porcentaje = Double.parseDouble(texto.replace(',', '.'));
+            } catch (NumberFormatException ex){
+                aviso("El descuento especial debe ser un número.");
+                return null;
+            }
+            if (porcentaje < 0 || porcentaje > 100){
+                aviso("El descuento especial debe estar entre 0 y 100.");
+                return null;
+            }
+        }
+        return controlador.elegirDescuento(cliente, chkEmergencia.isSelected(), porcentaje);
+    }
+
     // Calcula el precio final del pasaje segun el cliente, vuelo y asiento seleccionados
     private void calcularPrecio(){
         Asiento asiento = validarDatos();
@@ -217,8 +253,9 @@ public class PasajeView extends VBox {
         Cliente cliente = cbCliente.getValue();
         Vuelo vuelo = cbVuelo.getValue();
 
-       // Se crea un objeto Descuento segun si el cliente es frucuente o no
-        Descuento descuento = cliente.tieneDescuento() ? new DescuentoFrecuente() : new SinDescuento();
+        // El controlador elige el descuento: especial del gerente, emergencia, frecuente o ninguno
+        Descuento descuento = descuentoElegido(cliente);
+        if (descuento == null) return;
         // Pasaje temporal usado solo para obtener el precio final
         Pasaje vista = new Pasaje(cliente, vuelo, asiento, descuento);
 
@@ -244,6 +281,8 @@ public class PasajeView extends VBox {
 
         Cliente cliente = cbCliente.getValue();
         Vuelo vuelo = cbVuelo.getValue();
+        Descuento descuento = descuentoElegido(cliente);
+        if (descuento == null) return;
 
         // Ventana de confirmacion con el resumen de la reserva
         Alert conf = new Alert(Alert.AlertType.CONFIRMATION);
@@ -254,7 +293,7 @@ public class PasajeView extends VBox {
         if (conf.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
 
         // El controlador es quien realmente reserva el asiento y guarda el pasaje
-        Pasaje pasaje = controlador.reservarPasaje(cliente, vuelo, asiento.getNumero());
+        Pasaje pasaje = controlador.reservarPasaje(cliente, vuelo, asiento.getNumero(), descuento);
         if (pasaje == null){
             aviso("No se pudo reservar el asiento. Intente con otro.");
             return;
@@ -353,6 +392,8 @@ public class PasajeView extends VBox {
         cbCliente.getSelectionModel().clearSelection();
         cbVuelo.getSelectionModel().clearSelection();
         txtAsiento.clear();
+        chkEmergencia.setSelected(false);
+        txtDescEspecial.clear();
         // Se reactivan los combos que mostrarSeleccionado() había bloqueado
         cbCliente.setDisable(false);
         cbVuelo.setDisable(false);

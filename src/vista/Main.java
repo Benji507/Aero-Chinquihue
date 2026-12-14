@@ -14,19 +14,30 @@ public class Main extends Application {
         ControladorAerolinea controlador = new ControladorAerolinea();
         controlador.poblarDatos();
 
-        // los archivos se guardan en la carpeta "datos"
-        // cargar va despues de poblarDatos si hay vuelos guardados reemplazan a los iniciales
         Persistencia persistencia = new Persistencia(Path.of("datos"));
         persistencia.cargar(controlador);
 
-        // parte con la ventana principal que tiene el menu
-        stage.setScene(new Scene(new VentanaPrincipal(controlador, stage), 1000, 700));
         stage.setTitle("AeroChinquihue");
+        // parte con el login y despues pasa a la ventana principal que tiene el menu
+        mostrarLogin(stage, controlador);
 
-        // uso setOnHidden y no setOnCloseRequest porque el boton Cerrar Sesion llama a stage.close()
-        // y close() no pasa por CloseRequest, asi guarda con la X y con el boton
-        stage.setOnHidden(e -> persistencia.guardar(controlador));
+        stage.setOnHidden(e -> {
+            persistencia.guardar(controlador);
+        });
         stage.show();
+    }
+
+    private void mostrarLogin(Stage stage, ControladorAerolinea controlador){
+        stage.setScene(new Scene(new LoginView(controlador, () -> mostrarPrincipal(stage, controlador)), 1000, 700));
+    }
+
+    // al cerrar sesion se vuelve al login sin cerrar el programa
+    private void mostrarPrincipal(Stage stage, ControladorAerolinea controlador){
+        Runnable cerrarSesion = () -> {
+            controlador.cerrarSesion();
+            mostrarLogin(stage, controlador);
+        };
+        stage.setScene(new Scene(new VentanaPrincipal(controlador, stage, cerrarSesion), 1000, 700));
     }
 
     public static void main(String[] args){

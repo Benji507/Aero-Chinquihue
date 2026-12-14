@@ -2,8 +2,8 @@ package clases;
 
 public class Asistente extends Usuario {
 
-    public Asistente(String nombre, String rut, String usuario){
-        super(nombre, rut, usuario);
+    public Asistente(String nombre, String rut, String usuario, String clave){
+        super(nombre, rut, usuario, clave);
    }
 
     public int cotizarPrecio(Cliente cliente, Vuelo vuelo){

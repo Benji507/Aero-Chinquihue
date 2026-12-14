@@ -2,8 +2,8 @@ package clases;
 
 public class Gerente extends Usuario{
 
-    public Gerente(String nombre, String rut, String usuario){
-        super(nombre, rut, usuario);
+    public Gerente(String nombre, String rut, String usuario, String clave){
+        super(nombre, rut, usuario, clave);
    }
 
     public Vuelo crearVueloExtraordinario(String fecha, String hora, Avion avion, Destino destino){
