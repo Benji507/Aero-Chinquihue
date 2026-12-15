@@ -226,7 +226,7 @@ public class PasajeView extends VBox {
         return asiento;
     }
 
-    // Arma el descuento segun lo marcado en el formulario
+    // Arma el descuento segun lo marcado en el formulario devuelve null si el descuento especial no es valido
     private Descuento descuentoElegido(Cliente cliente){
         double porcentaje = 0;
         String texto = txtDescEspecial.getText().trim();

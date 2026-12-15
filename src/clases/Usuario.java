@@ -19,8 +19,6 @@ public abstract class Usuario{
         return rut;}
     public String getUsuario(){
         return usuario;}
-    public String getClave(){
-        return clave;}
 
     // revisa si el usuario y la clave escritos en el login son los de este usuario
     public boolean credencialesValidas(String usuario, String clave){

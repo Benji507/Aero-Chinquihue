@@ -74,7 +74,9 @@ public class AvionView extends VBox {
         colPeso.setCellValueFactory(new PropertyValueFactory<>("pesoMaximo"));
         colPeso.setPrefWidth(150);
 
-        tabla.getColumns().addAll(colModelo, colCapacidad, colPeso);
+        tabla.getColumns().add(colModelo);
+        tabla.getColumns().add(colCapacidad);
+        tabla.getColumns().add(colPeso);
         VBox.setVgrow(tabla, Priority.ALWAYS);
 
         getChildren().addAll(titulo, datos, botones, new Separator(), tituloTabla, tabla);

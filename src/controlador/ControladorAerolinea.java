@@ -65,7 +65,7 @@ public class ControladorAerolinea{
         destinos.add(new Destino("Chaitén", 50000, 15000));
         destinos.add(new Destino("Santa Bárbara", 50000, 15000));
 
-        // Vuelos diarios desde Aerodromo La Paloma (7 dias a partir de hoy)
+        // Vuelos diarios desde Aerodromo La Paloma 
         for (int dia = 0; dia < 7; dia++){
             String fecha = LocalDate.now().plusDays(dia).toString();
             for (Destino d : destinos){
@@ -80,9 +80,9 @@ public class ControladorAerolinea{
         clientes.add(new Cliente("Goku", "10.111.222-3", "+56911112222"));
         clientes.add(new Cliente("Vegeta", "20.333.444-5", "+56933334444", 11));
 
-        // usuarios del sistema para el login
-        usuarios.add(new Asistente("Tony Stark", "12.444.333-1", "asistente", "123"));
-        usuarios.add(new Gerente("Elon Musk", "13.565.213-2", "gerente", "1234"));
+        // usuarios del sistema para el login (usuario / clave)
+        usuarios.add(new Asistente("Elon Musk", "01.346.623-1", "asistente", "1234"));
+        usuarios.add(new Gerente("Tony Stark", "23.345.222-2", "gerente", "1234"));
     }
 
 
@@ -131,12 +131,12 @@ public class ControladorAerolinea{
         return resultado;
     }
 
-    // reserva un asiento con el descuento que corresponde al cliente
+    // reserva un asiento con el descuento que corresponde al cliente 
     public Pasaje reservarPasaje(Cliente cliente, Vuelo vuelo, int numeroAsiento){
         return reservarPasaje(cliente, vuelo, numeroAsiento, elegirDescuento(cliente, false, 0));
     }
 
-    // reserva un asiento con el descuento indicado, devuelve null si el asiento no existe o ya esta ocupado
+    // reserva un asiento con el descuento indicado, devuelve null si el asiento no existe o ya esta ocupado.
     public Pasaje reservarPasaje(Cliente cliente, Vuelo vuelo, int numeroAsiento, Descuento descuento){
         Asiento asiento = vuelo.buscarAsiento(numeroAsiento);
         if (asiento == null || asiento.estaOcupado()){
@@ -149,14 +149,14 @@ public class ControladorAerolinea{
             return null;
         }
         pasajes.add(pasaje);
-        cliente.incrementarVuelos();  
+        cliente.incrementarVuelos();   // se cuenta aqui, no en la vista
         registrarVenta("Pasaje", "Sin especificar", pasaje.getPrecioFinal());
         return pasaje;
     }
 
-    //elige el descuento de un pasaje
-    //porcentajeEspecial solo cuenta si hay un gerente con sesion iniciada y es mayor que 0
-    //personalEmergencia solo cuenta si el estado de emergencia esta activo
+    // elige el descuento de un pasaje
+    // porcentajeEspecial solo cuenta si hay un gerente con sesion iniciada y es mayor que 0
+    // personalEmergencia solo cuenta si el estado de emergencia esta activo
     public Descuento elegirDescuento(Cliente cliente, boolean personalEmergencia, double porcentajeEspecial){
         if (porcentajeEspecial > 0 && esGerente()){
             return ((Gerente) usuarioActual).aplicarDescuentoEspecial(porcentajeEspecial);
@@ -299,7 +299,7 @@ public class ControladorAerolinea{
         return resultado;
     }
 
-    // cantidad de ventas y total del dia separado por pasajes y encomiendas
+    // cantidad de ventas y total del dia, separado por pasajes y encomiendas
     public ResumenDiario resumenDiario(String fecha){
         int cantPasajes = 0, totalPasajes = 0, cantEncomiendas = 0, totalEncomiendas = 0;
         for (Venta v : ventasPorFecha(fecha)){
@@ -391,7 +391,7 @@ public class ControladorAerolinea{
         return false;
     }
 
-    // dice si el vuelo tiene encomiendas la encomienda guarda la fecha del vuelo cuando se crea
+    // dice si el vuelo tiene encomiendas, la encomienda guarda la fecha del vuelo cuando se crea
     public boolean vueloTieneEncomiendas(Vuelo vuelo){
         for (Encomienda e : encomiendas){
             if (e.getVuelo() == vuelo){
@@ -410,6 +410,7 @@ public class ControladorAerolinea{
         }
     }
 
+    // revisa que la hora venga como hh:mm
     public boolean horaValida(String hora){
         try{
             LocalTime.parse(hora);
