@@ -103,7 +103,10 @@ public class PasajeView extends VBox {
         datos.add(txtAsiento, 0, 3);
 
         // El pasaje liberado solo se puede marcar cuando el gerente activo el estado de emergencia
-        chkEmergencia.setDisable(!controlador.isEstadoEmergencia());
+        // si no hay emergencia la casilla no se muestra (ni al asistente ni al gerente)
+        boolean emergencia = controlador.isEstadoEmergencia();
+        chkEmergencia.setVisible(emergencia);
+        chkEmergencia.setManaged(emergencia);
         datos.add(chkEmergencia, 1, 3);
 
         // El descuento especial solo aparece si inicio sesion el gerente

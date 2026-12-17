@@ -1,6 +1,7 @@
 package vista;
 
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
@@ -18,6 +19,7 @@ public class VentanaPrincipal extends BorderPane {
     private final Label lblTitulo = new Label();
     private final Label lblSubtitulo = new Label();
     private final Label lblSesion = new Label();
+    private final Label lblRol = new Label();   // etiqueta de color que muestra el rol de quien inicio sesion
     private final Label lblEmergencia = new Label("ESTADO DE EMERGENCIA ACTIVO");
 
     private final Button btnInicio = new Button("Inicio");
@@ -41,11 +43,16 @@ public class VentanaPrincipal extends BorderPane {
 
     private void construirUI(){
         lblTitulo.setFont(Font.font(null, FontWeight.BOLD, 22));
-        // quien inicio sesion y su rol
-        lblSesion.setText("Sesión: " + controlador.getUsuarioActual().getNombre()
-                + " (" + (controlador.esGerente() ? "Gerente" : "Asistente") + ")");
+        // quien inicio sesion y su rol, el rol va en una etiqueta de color para distinguirlo rapido
+        boolean gerente = controlador.esGerente();
+        lblSesion.setText("Sesión: " + controlador.getUsuarioActual().getNombre());
+        lblRol.setText(gerente ? "GERENTE" : "ASISTENTE");
+        lblRol.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 2 10 2 10; -fx-background-radius: 10; "
+                + "-fx-background-color: " + (gerente ? "#1a237e" : "#2e7d32") + ";");
+        HBox sesion = new HBox(8, lblSesion, lblRol);
+        sesion.setAlignment(Pos.CENTER_LEFT);
         lblEmergencia.setStyle("-fx-text-fill: #b00020; -fx-font-weight: bold;");
-        VBox cabecera = new VBox(5, lblTitulo, lblSubtitulo, lblSesion, lblEmergencia);
+        VBox cabecera = new VBox(5, lblTitulo, lblSubtitulo, sesion, lblEmergencia);
         cabecera.setPadding(new Insets(16));
         setTop(cabecera);
 
@@ -65,15 +72,17 @@ public class VentanaPrincipal extends BorderPane {
         btnEmergencia.setMaxWidth(Double.MAX_VALUE);
 
         // solo el gerente activa la emergencia y administra destinos (precios) y aviones
-        boolean gerente = controlador.esGerente();
-        btnEmergencia.setDisable(!gerente);
+        // para el asistente estos controles no aparecen (no basta con deshabilitarlos)
+        btnEmergencia.setVisible(gerente);
+        btnEmergencia.setManaged(gerente);
         btnDestinos.setVisible(gerente);
         btnDestinos.setManaged(gerente);
         btnAviones.setVisible(gerente);
         btnAviones.setManaged(gerente);
         actualizarEmergencia();
 
-        VBox opciones = new VBox(10, nombre, btnInicio, btnPasajes, btnEncomiendas, btnVuelos, btnDestinos, btnAviones, btnClientes, btnVentas);
+        Label panel = new Label(gerente ? "Panel del gerente" : "Panel del asistente");
+        VBox opciones = new VBox(10, nombre, panel, btnInicio, btnPasajes, btnEncomiendas, btnVuelos, btnDestinos, btnAviones, btnClientes, btnVentas);
 
         BorderPane menu = new BorderPane();
         menu.setTop(opciones);
@@ -122,7 +131,7 @@ public class VentanaPrincipal extends BorderPane {
     private void mostrarInicio(){
         lblTitulo.setText("Bienvenido a AeroChinquihue");
         lblSubtitulo.setText("Sistema de Gestión Aeropuerto");
-        setCenter(new InicioView());
+        setCenter(new InicioView(controlador.getUsuarioActual().getNombre(), controlador.esGerente()));
     }
 
     private void mostrarPasajes(){

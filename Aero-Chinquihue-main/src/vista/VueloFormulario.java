@@ -65,9 +65,10 @@ public class VueloFormulario extends VBox {
         datos.add(cbAvion, 1, 2);
         datos.add(new Label("Destino"), 0, 3);
         datos.add(cbDestino, 1, 3);
-        // solo el gerente puede crear vuelos extraordinarios
-        chkExtraordinario.setDisable(!controlador.esGerente());
-        datos.add(chkExtraordinario, 1, 4);
+        // solo el gerente puede crear vuelos extraordinarios, al asistente ni le aparece la casilla
+        if (controlador.esGerente()){
+            datos.add(chkExtraordinario, 1, 4);
+        }
 
         HBox botones = new HBox(12, btnGuardar, btnCancelar);
 
